@@ -6,7 +6,7 @@ JAS 001 is an interactive showroom for one oversized pullover. Three chapters op
 
 ## Run locally
 
-Use Node 24, npm and Python 3. The project was checked with Node 24.22.3 and npm 11.19.1. No Cloudflare login is required.
+Use Node 24 or newer and npm. Python is not required: the SQLite schema check uses Node's built-in `node:sqlite`. The project was checked on Linux with Node 24.22.3 and npm 11.19.1, and on Windows 11 with Node 26.15.0 and npm 11.21.3. No Cloudflare login is required.
 
 ```sh
 npm ci
@@ -39,9 +39,9 @@ npx wrangler deploy --env preview --dry-run
 npx wrangler deploy --env production --dry-run
 ```
 
-- `check` runs ESLint, TypeScript, the ported kit tests, the SQLite rollback test, the application and local D1 tests, asset validation and a production build. Each of `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` can run alone.
+- `check` runs ESLint, TypeScript, the ported kit tests, the SQLite rollback test (`tests/schema.test.mjs`), the application and local D1 tests, asset validation and a production build. Each of `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` can run alone.
 - `migrate` applies both D1 migrations **locally**. Tests create independent disposable Miniflare databases. They never use this local database or production data.
-- The browser suite starts or reuses a local Worker on port 8787. Stop a stale server before testing a different branch. It accepts `CHROMIUM_PATH`, uses system Chromium when available outside CI, or uses Playwright Chromium. For Linux CI install browser dependencies with `npx playwright install --with-deps chromium`.
+- The browser suite starts or reuses a local Worker on port 8787. Stop a stale server before testing a different branch. It accepts `CHROMIUM_PATH` (on Windows, for example `$env:CHROMIUM_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe"`), uses system Chromium when available outside CI, or uses Playwright Chromium. For Linux CI install browser dependencies with `npx playwright install --with-deps chromium`.
 - Use `npm run browser -- --grep "isolated D1"` to exercise staff controls locally. The fixture in `tests/fixtures/local.ts` supplies a synthetic identity, test SKUs, in-memory mail and an isolated D1 binding inside the test process. The deployed entry point never imports that fixture. There is no staff test login or bypass in the website.
 - Browser captures go to the ignored `evidence/` folder. See [QA results](QA.md) and the [release guide](DEPLOYMENT.md).
 

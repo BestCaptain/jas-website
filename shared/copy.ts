@@ -114,6 +114,16 @@ export const t = {
     postalCode: 'Postal code',
     instructions: 'Delivery instructions',
   },
+  // Local names for the first address level and postal code, keyed by destination.
+  regionLabels: {
+    US: 'State',
+    CA: 'Province or territory',
+    GB: 'County',
+    HK: 'Region',
+    JP: 'Prefecture',
+    AE: 'Emirate',
+  } as Record<string, string>,
+  postalLabels: { US: 'ZIP code' } as Record<string, string>,
   required: 'This field is required.',
   badPhone: 'Include + and your country code, followed by your phone number.',
   badEmail: 'Enter a valid email address.',

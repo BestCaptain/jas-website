@@ -114,7 +114,9 @@ function Request({ p, store, setStore }: Props & { p: Product }) {
     return (
       <div className={'field ' + key}>
         <label htmlFor={key}>
-          {t.fields[key]}
+          {(key === 'region' && t.regionLabels[data.countryCode]) ||
+            (key === 'postalCode' && t.postalLabels[data.countryCode]) ||
+            t.fields[key]}
           {optional && <span> ({t.optional})</span>}
         </label>
         {key === 'countryCode' ? (

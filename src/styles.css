@@ -438,6 +438,9 @@ canvas[data-loaded='false'] {
   margin-top: clamp(24px, 4.4svh, 56px);
   border-top: 1px solid var(--wire);
   padding-top: 22px;
+  /* Keep the hairline within the swatch row so it never crosses a sleeve. */
+  width: fit-content;
+  max-width: 100%;
 }
 .colorName {
   display: flex;

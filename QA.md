@@ -32,3 +32,18 @@ Before release, measure a cold load, sustained drag and scroll on real GPU-backe
 ## Evidence
 
 Running the browser suite regenerates desktop and mobile PNG files in the ignored `evidence/` directory. Examples include `collection-1440.png`, `collection-390.png`, `turn-91.png`, `shop.png`, `size.png`, `mobile-size.png` and the eight `color-*.png` frames. The original handoff also provides a separate walkthrough and evidence archive.
+
+## Windows re-verification (2026-12-21)
+
+Repeated on Windows 11 with Node 26.15.0, npm 11.21.3 and Google Chrome (GPU WebGL) through `CHROMIUM_PATH`. The kit again passed SHA-256 verification and its five starter tests.
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | Passed: ESLint, TypeScript, six Node tests (including the SQLite schema check, now `tests/schema.test.mjs` on `node:sqlite` instead of Python), eight application and D1 tests, asset validation and production build. |
+| `npm run migrate` | Both migrations applied to the local D1 database only. |
+| `npm run browser` | Nine Playwright scenarios passed in 34 s. |
+| Dry runs | `wrangler deploy --env preview --dry-run` (no D1, demo) and `--env production --dry-run` (D1 placeholder, demo) passed. Nothing was deployed. |
+
+Manual checks in the in-app browser against the local Worker: first view and 38 %, 91 % and 100 % scroll positions at 1024 × 768 and 1440 × 900; 360 × 800, 390 × 844, 768 × 1024 and 844 × 390 without horizontal overflow; Chalk → Back view → Shop → **SOON...** → return restored chapter 02, Chalk and Back; order form with no size, disabled Chalk XL, invalid email focus with entries kept, a Japanese address in kanji, review and **Demo complete** with zero POST requests; custom #356C8D showing **Preview color only** and **Choose an available color**; `GET /api/health` reports demo, order POST returns 403 `demo`, staff routes return 401, unknown API returns JSON 404, pages send `noindex` and `no-store`.
+
+Fixes in this pass: the color divider no longer crosses the left sleeve on 901–1170 px desktops; address labels now follow the destination (State / ZIP code, Province or territory, County, Region, Prefecture, Emirate); the test suite no longer needs Python; the release guide names jasculture.online and the now-public repository.

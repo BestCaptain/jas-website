@@ -2,13 +2,13 @@
 
 ## Current boundary
 
-The owner identified **jas.com** as the intended Cloudflare domain. Confirm control of the zone and the preferred hostname before any change. There is no hostname binding in this project. No public site, remote D1 database or outbound notification service was provisioned. The checked-in configuration sets demo mode everywhere, disables workers.dev and preview URLs, and has no automatic deploy job.
+The intended Cloudflare zone is **jasculture.online**. Choose the canonical hostname (apex `jasculture.online` or `www.jasculture.online`) and redirect the other one to it. Confirm control of the zone and inventory its existing records before any change. The domain stays out of source files: it is supplied only through the production `PUBLIC_ORIGIN` setting (for example `https://jasculture.online`) and a Custom Domain on the production Worker. There is no hostname binding in this project. No public site, remote D1 database or outbound notification service was provisioned. The checked-in configuration sets demo mode everywhere, disables workers.dev and preview URLs, and has no automatic deploy job.
 
 The owner must approve the production configuration, publication and live order collection before those actions. Do not put credentials in a commit, browser variable, screenshot or issue.
 
-## GitHub and private preview
+## GitHub and protected preview
 
-1. Review the private `build/storefront` branch of `BestCaptain/jas-website` against `main`. The Actions workflow runs checks on pull requests or manual dispatch. Its Cloudflare commands are dry runs. A merge does not enable sales.
+1. Review the `build/storefront` branch of `BestCaptain/jas-website` against `main` in a pull request. The repository is **public**: never commit `.dev.vars`, the filled owner-input file, a live catalog, customer data or credentials. Public pull requests from forks receive no secrets and only run the read-only checks. The Actions workflow runs checks on pull requests or manual dispatch. Its Cloudflare commands are dry runs. A merge does not enable sales.
 2. From a clean checkout run the commands in [README](README.md). Check `dist` for application files only. Verify `GET /api/health` reports demo and an order POST is denied.
 3. For an approved remote preview, use one deployment mechanism. Configure Workers Builds with the repository root, Node 24, `npm ci && npm run check` and the preview Worker name in `wrangler.jsonc`. The preview release command is `npx wrangler deploy --env preview`. Only use it after approval for that environment. Keep any preview route behind Cloudflare Access. Never attach production D1, production secrets, real email or a public hostname to the preview.
 4. For persistence checks, prefer the disposable local fixture. Any future hosted staging environment needs a separate Access application, database identifier, test catalog and fake inbox. Do not reuse preview or production bindings.
@@ -46,6 +46,15 @@ Keep nonsecret configuration in the specific environment. Use the Cloudflare sec
 Use an Access application covering both `/staff` and `/api/staff` including subpaths, with the same audience and an explicit allowlist. Require MFA through the identity provider. The Worker verifies the signed assertion, issuer, expiry, audience, staff allowlist and exact origin before granting access. Test anonymous requests, signed authorized requests and denied accounts. Restrict alternate hostnames, disable caching on HTML and APIs, and ensure production logs never collect form bodies, email, addresses or phone numbers. The production cron runs once per minute and does nothing in demo.
 
 Validate the approved catalog as a private build input to `npm run build` along with the destination and support settings. Confirm asset paths in the build. Cloudflare limits apply to binding sizes. For a larger collection, move the server catalog to a versioned private store. Never embed it in a public browser bundle.
+
+## Attaching jasculture.online (after approval only)
+
+1. In the Cloudflare dashboard confirm `jasculture.online` is an active zone on the owner's account. Export the DNS records first. Keep any MX, TXT (SPF, DKIM, DMARC, verification) and unrelated records untouched.
+2. Remove or rename any existing `A`, `AAAA` or `CNAME` record on the chosen hostname only after the owner agrees, because a Custom Domain cannot share a hostname with an existing record.
+3. Attach the hostname to `jas-storefront-production` in **Workers & Pages → jas-storefront-production → Settings → Domains & Routes → Add → Custom domain**. A dashboard binding keeps the domain out of the public repository. If the owner prefers configuration in code, add `"routes": [{ "pattern": "jasculture.online", "custom_domain": true }]` to the `production` environment in `wrangler.jsonc` in the approved release commit.
+4. Set `PUBLIC_ORIGIN` for production to the exact canonical origin, for example `https://jasculture.online`, with no path or trailing slash. Add a Redirect Rule that sends the other hostname (`www` or apex) to the canonical origin with a 301.
+5. Add a Cloudflare Access application for `jasculture.online/staff*` and `jasculture.online/api/staff*` before any live order setting is entered.
+6. Verify `https://jasculture.online/api/health` reports `demo`, a `POST /api/order-requests` is refused, `/staff` returns 401 without Access, deep links such as `/shop` and `/order/obsidian?color=chalk` load, and the pages still send `noindex` until the policies are approved.
 
 ## Cutover and rollback
 
