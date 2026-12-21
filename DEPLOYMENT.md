@@ -1,0 +1,64 @@
+# Release guide
+
+## Current boundary
+
+The owner identified **jas.com** as the intended Cloudflare domain. Confirm control of the zone and the preferred hostname before any change. There is no hostname binding in this project. No public site, remote D1 database or outbound notification service was provisioned. The checked-in configuration sets demo mode everywhere, disables workers.dev and preview URLs, and has no automatic deploy job.
+
+The owner must approve the production configuration, publication and live order collection before those actions. Do not put credentials in a commit, browser variable, screenshot or issue.
+
+## GitHub and private preview
+
+1. Review the private `build/storefront` branch of `BestCaptain/jas-website` against `main`. The Actions workflow runs checks on pull requests or manual dispatch. Its Cloudflare commands are dry runs. A merge does not enable sales.
+2. From a clean checkout run the commands in [README](README.md). Check `dist` for application files only. Verify `GET /api/health` reports demo and an order POST is denied.
+3. For an approved remote preview, use one deployment mechanism. Configure Workers Builds with the repository root, Node 24, `npm ci && npm run check` and the preview Worker name in `wrangler.jsonc`. The preview release command is `npx wrangler deploy --env preview`. Only use it after approval for that environment. Keep any preview route behind Cloudflare Access. Never attach production D1, production secrets, real email or a public hostname to the preview.
+4. For persistence checks, prefer the disposable local fixture. Any future hosted staging environment needs a separate Access application, database identifier, test catalog and fake inbox. Do not reuse preview or production bindings.
+
+## Owner sign-off
+
+- Confirm the wordmarks, chest print, product names, descriptions, eight color samples, photos, real SKU inventory and size chart for each cut.
+- Confirm price and currency, destinations and postal rules, final shipping process, taxes, payment arrangement, refunds, exchanges and cancellations. This first release collects one request and takes no payment or stock reservation.
+- Replace the draft policy text and draft label in `shared/copy.ts` and `src/main.tsx`. Approve the support email, controller contact, retention schedule, deletion process, staff roles and incident contact. Keep the filled owner-input file private.
+- Choose a verified mail sender, alert recipient and provider. The included optional live adapter uses Resend. Replace it in `worker/services.ts` if a different provider is approved.
+- Verify production D1 backups and restore in an isolated environment. Agree on an interval to review failed alerts and pending orders. Test on physical mobile devices and desktop browsers before sign-off.
+
+## Production preparation after authorization
+
+Create a dedicated production D1 database. Put its identifier in the production environment in place of `REPLACE_AFTER_APPROVAL`. Never substitute a real ID into the local binding. Review the SQL and take a backup before remote migrations. Run the following only after authorization and review the pending list before applying it.
+
+```sh
+npx wrangler d1 migrations list DB --env production --remote
+npx wrangler d1 migrations apply DB --env production --remote
+npx wrangler deploy --env production --dry-run
+```
+
+Keep nonsecret configuration in the specific environment. Use the Cloudflare secret store for confidential values. The blank names are in `.dev.vars.example`. Keep .dev.vars local and in demo mode. Never use a VITE_ prefix for server settings.
+
+| Setting | Purpose |
+| --- | --- |
+| `ORDER_MODE`, `LAUNCH_APPROVED` | Demo is the default. The live path requires the exact values `live` and `yes`, a database, an approved catalog and complete settings. |
+| `PUBLIC_ORIGIN` | Exact canonical HTTPS origin with no path or trailing slash. Used for protected links and origin checks. |
+| `ACCESS_ISSUER`, `ACCESS_AUD`, `STAFF_EMAILS` | Cloudflare Access team HTTPS issuer, application audience, and comma-separated approved staff emails. |
+| `MAIL_TOKEN`, `MAIL_FROM`, `ALERT_TO` | Secret Resend token, verified sender address and restricted staff inbox. |
+| `SUPPORT_EMAIL` | Owner-approved public support address. |
+| `DESTINATIONS` | Approved comma-separated uppercase country codes. The demo implements US, CA, GB, HK, JP, AE examples. Verify each independently. Extend and test `shared/validation.ts` for other destinations. |
+| `LIVE_CATALOG` | Separate compact JSON in the catalog shape. Strip supplier and cost information. Set demo flags false, approve each product, color and size, provide actual non-demo SKUs, positive minor-unit prices and all required measurements. Bump revision on every change. |
+
+Use an Access application covering both `/staff` and `/api/staff` including subpaths, with the same audience and an explicit allowlist. Require MFA through the identity provider. The Worker verifies the signed assertion, issuer, expiry, audience, staff allowlist and exact origin before granting access. Test anonymous requests, signed authorized requests and denied accounts. Restrict alternate hostnames, disable caching on HTML and APIs, and ensure production logs never collect form bodies, email, addresses or phone numbers. The production cron runs once per minute and does nothing in demo.
+
+Validate the approved catalog as a private build input to `npm run build` along with the destination and support settings. Confirm asset paths in the build. Cloudflare limits apply to binding sizes. For a larger collection, move the server catalog to a versioned private store. Never embed it in a public browser bundle.
+
+## Cutover and rollback
+
+1. Save existing DNS records, proxy settings, redirects, Worker versions and origin configuration. Resolve hostname conflicts deliberately. Preserve MX, TXT, mail routing and unrelated hosts. Deploy only the approved revision with `npx wrangler deploy --env production` after explicit authorization. Begin with demo mode. Protect staging access and then associate the approved hostname through Custom Domains. Verify HTTPS, canonical redirects, all deep links, asset delivery, no-store headers and access controls.
+2. After policy approval, remove the three indexing blocks in `public/robots.txt`, `index.html` and Worker responses **only** for the approved public customer pages. Keep staff, API and test pages private and excluded. Do not turn on orders as part of the domain change.
+3. With explicit approval for a controlled smoke test, verify the complete live path with synthetic data on the restricted origin. Confirm one row, one job, the correct staff alert, an authenticated read, history and retry behavior. Obtain launch approval before allowing customer traffic. Monitor 429/5xx rates, failed or stale jobs and uncontacted requests.
+4. To stop intake, return `ORDER_MODE` to `demo` and verify new requests are rejected. Keep staff settings and the database intact for existing requests. Cron delivery is paused in demo, so check pending jobs manually. Roll back the Worker to the saved version. Restore DNS only if it changed and the owner authorizes recovery. Do not undo migrations or delete orders to roll back code.
+5. For approved deletions, a designated administrator verifies identity, resolves open obligations and removes the specific record by internal ID with a prepared statement under the agreed policy. Cascades cover jobs and history. Honor backup retention and record only a non-personal deletion audit. Restrict database and backup access separately from dashboard access.
+
+## Operations
+
+`GET /api/catalog` and `GET /api/health` are public. `POST /api/order-requests` accepts a strict JSON payload with a random Idempotency-Key. Same-key identical retries return the original reference, including after a catalog revision. A reused key with different data returns 409. The Worker enforces an origin check, a 12 KiB limit and 20 attempts per minute per hashed client bucket. Configure edge abuse controls for the approved traffic profile.
+
+Staff list and filter via `GET /api/staff/requests?status=received&page=0` with optional UTC date (YYYY-MM-DD). View a request at `/staff/<id>`. Contact the customer, record the agreed delivery amount before confirming and mark fulfilled only after shipment. Received, contacted and confirmed requests may be cancelled. The PATCH endpoint requires the current version, next status and shipping amount in minor units. An atomic update records the staff subject and status history.
+
+Notifications carry a reference, item, size and protected link. A lease prevents concurrent processing. Retries occur after 1, 5, 30 and 120 minutes. The queue displays failed alerts. Check delivery with the provider using the reference before requeuing an exhausted job. Resolve the cause, then have an authorized operator reset only that failed job to pending, reset attempts to zero and set its next attempt to the current timestamp. Never create another customer order to resend a notification.
