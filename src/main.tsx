@@ -1,0 +1,146 @@
+import { createRoot } from 'react-dom/client'
+import { lazy, Suspense, useLayoutEffect, useState } from 'react'
+import { RotateCcw } from 'lucide-react'
+import { t } from '../shared/copy'
+import type { Store } from '../shared/catalog'
+import { Collection } from './routes/Collection'
+import { Header, Return, Notice, go } from './ui'
+import './styles.css'
+const Order = lazy(() => import('./routes/Order'))
+const Staff = lazy(() => import('./routes/Staff'))
+history.scrollRestoration = 'manual'
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]')
+  if (
+    !a ||
+    e.defaultPrevented ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.shiftKey ||
+    e.altKey ||
+    e.button ||
+    a.target ||
+    a.origin !== location.origin ||
+    a.hash
+  )
+    return
+  e.preventDefault()
+  if (a.pathname === '/' && location.pathname === '/') {
+    window.scrollTo(0, 0)
+    return
+  }
+  go(a.pathname + a.search)
+})
+function Shop() {
+  const [key, replay] = useState(0)
+  const [failed, fail] = useState(false)
+  return (
+    <div className="dark">
+      <Header black />
+      <main className="shop">
+        <div key={key} className={failed ? 'failed' : ''}>
+          {!failed && (
+            <img
+              width="600"
+              height="560"
+              src={'/assets/brand/JAS_Hoodie_Sketch.svg?take=' + key}
+              alt={t.sketch}
+              onError={() => fail(true)}
+            />
+          )}
+          <h1>{t.soon}</h1>
+        </div>
+        <div className="shopActions">
+          <Return />
+          {!failed && (
+            <button className="inline" onClick={() => replay((k) => k + 1)}>
+              <RotateCcw />
+              {t.replay}
+            </button>
+          )}
+        </div>
+      </main>
+    </div>
+  )
+}
+function Policy({ privacy }: { privacy: boolean }) {
+  return (
+    <>
+      <Header />
+      <main className="policy">
+        <Return />
+        <p className="kicker">{t.draft}</p>
+        <h1>{privacy ? t.privacy : t.terms}</h1>
+        {(privacy ? t.privacyText : t.termsText).map((s) => (
+          <p key={s}>{s}</p>
+        ))}
+      </main>
+    </>
+  )
+}
+function App({ initial }: { initial: Store }) {
+  const [store, setStore] = useState(initial)
+  const [path, route] = useState(location.pathname)
+  useLayoutEffect(() => {
+    const navigate = () => {
+      window.scrollTo(0, 0)
+      route(location.pathname)
+    }
+    window.addEventListener('popstate', navigate)
+    return () => window.removeEventListener('popstate', navigate)
+  }, [])
+  const slug = path.match(/^\/order\/([\w-]+)$/)?.[1]
+  const title =
+    path === '/'
+      ? t.home
+      : path === '/shop'
+        ? t.shop
+        : slug
+          ? t.orderTitle
+          : path === '/privacy'
+            ? t.privacy
+            : path === '/delivery-returns'
+              ? t.terms
+              : path.startsWith('/staff')
+                ? t.staff
+                : t.error
+  useLayoutEffect(() => {
+    document.title = title + (path === '/' ? '' : ' — JAS')
+    document.body.focus({ preventScroll: true })
+  }, [title, path])
+  return (
+    <Suspense fallback={<Header />}>
+      {path === '/' ? (
+        <Collection store={store} />
+      ) : path === '/shop' ? (
+        <Shop />
+      ) : slug ? (
+        <Order key={slug} slug={slug} store={store} setStore={setStore} />
+      ) : path === '/staff' || path.startsWith('/staff/') ? (
+        <Staff />
+      ) : path === '/privacy' || path === '/delivery-returns' ? (
+        <Policy privacy={path === '/privacy'} />
+      ) : (
+        <Notice message={t.error} />
+      )}
+    </Suspense>
+  )
+}
+const root = createRoot(document.getElementById('root')!)
+async function start() {
+  try {
+    const res = await fetch('/api/catalog')
+    if (!res.ok) throw Error()
+    root.render(<App initial={await res.json()} />)
+  } catch {
+    root.render(
+      <main className="notice">
+        <h1>{t.loadError}</h1>
+        <button className="primary" onClick={start}>
+          {t.retry}
+        </button>
+      </main>,
+    )
+  }
+}
+void start()

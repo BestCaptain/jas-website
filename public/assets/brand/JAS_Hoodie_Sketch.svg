@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560" fill="none" stroke="#f8f8f6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title desc">
+<title id="title">JAS hoodie sketch</title>
+<desc id="desc">White lines trace the hood, dropped shoulders, ribbed cuffs and front pocket of an oversized pullover, finishing with JAS lettering on the chest.</desc>
+<style>
+.trace { animation: trace var(--time) cubic-bezier(.32,.13,.3,1) var(--start) backwards }
+@keyframes trace { from {opacity:0;stroke-dasharray:1 1;stroke-dashoffset:1} 12% {opacity:var(--ink,1)} to {opacity:var(--ink,1);stroke-dasharray:1 1;stroke-dashoffset:0} }
+.solid { animation: press .32s ease-out 2.86s backwards }
+@keyframes press { from {opacity:0} to {opacity:1} }
+@media (prefers-reduced-motion:reduce){.trace,.solid{animation:none}}
+</style><rect width="600" height="560" fill="#080808" stroke="none"/>
+<g id="guides">
+<path class="trace" pathLength="1" style="--start:0.000s;--time:0.430s;--ink:0.23" stroke-width="0.75" opacity="0.23"  d="M300 12V549"/>
+<path class="trace" pathLength="1" style="--start:0.025s;--time:0.430s;--ink:0.23" stroke-width="0.75" opacity="0.23"  d="M31 159H569"/>
+<path class="trace" pathLength="1" style="--start:0.050s;--time:0.430s;--ink:0.23" stroke-width="0.75" opacity="0.23"  d="M25 477H575"/>
+<path class="trace" pathLength="1" style="--start:0.075s;--time:0.430s;--ink:0.23" stroke-width="0.75" opacity="0.23"  d="M166 533H434"/>
+<path class="trace" pathLength="1" style="--start:0.100s;--time:0.430s;--ink:0.23" stroke-width="0.75" opacity="0.23"  d="M27 239H573"/>
+<path class="trace" pathLength="1" style="--start:0.125s;--time:0.430s;--ink:0.23" stroke-width="0.75" opacity="0.23"  d="M216 31H384"/>
+<path class="trace" pathLength="1" style="--start:0.140s;--time:0.300s;--ink:0.62" stroke-width="1" opacity="0.62"  d="M31 151v16m-8 -8h16M31 469v16m-8 -8h16M166 526v14m-7 -7h14M216 24v14m-7 -7h14"/>
+<path class="trace" pathLength="1" style="--start:0.245s;--time:0.300s;--ink:0.62" stroke-width="1" opacity="0.62" transform="translate(600 0) scale(-1 1)" d="M31 151v16m-8 -8h16M31 469v16m-8 -8h16M166 526v14m-7 -7h14M216 24v14m-7 -7h14"/>
+<path class="trace" pathLength="1" style="--start:0.150s;--time:0.480s;--ink:0.26" stroke-width="0.7" opacity="0.26"  d="M151 141V510"/>
+<path class="trace" pathLength="1" style="--start:0.255s;--time:0.480s;--ink:0.26" stroke-width="0.7" opacity="0.26" transform="translate(600 0) scale(-1 1)" d="M151 141V510"/>
+</g><g id="hood">
+<path class="trace" pathLength="1" style="--start:0.230s;--time:0.770s;--ink:1" stroke-width="2.45" opacity="1"  d="M300 31C281 32 271 38 258 49C246 58 234 74 233 91C232 103 219 118 214 132Q211 138 215 145C211 148 215 155 223 159C239 168 269 172 300 172"/>
+<path class="trace" pathLength="1" style="--start:0.335s;--time:0.770s;--ink:1" stroke-width="2.45" opacity="1" transform="translate(600 0) scale(-1 1)" d="M300 31C281 32 271 38 258 49C246 58 234 74 233 91C232 103 219 118 214 132Q211 138 215 145C211 148 215 155 223 159C239 168 269 172 300 172"/>
+<path class="trace" pathLength="1" style="--start:0.480s;--time:0.730s;--ink:1" stroke-width="2.1" opacity="1"  d="M217 152C236 159 255 154 273 144C299 129 319 90 345 88C357 88 367 101 369 115C372 132 359 139 347 147C325 161 308 167 280 169"/>
+<path class="trace" pathLength="1" style="--start:0.610s;--time:0.720s;--ink:1" stroke-width="1.6" opacity="1"  d="M231 155C226 142 229 116 241 102Q253 88 269 99L299 122M305 129C317 137 338 144 353 143M236 154C250 137 271 133 286 134M292 138Q313 133 335 142M300 122Q316 101 332 92"/>
+<path class="trace" pathLength="1" style="--start:0.940s;--time:0.620s;--ink:0.77" stroke-width="1.1" opacity="0.77"  d="M245 160Q272 154 298 128T336 95Q352 89 361 107M311 159Q340 145 349 135T360 118M274 47Q298 33 317 44M215 142L229 122M365 95Q367 119 355 128M251 68Q238 85 239 96"/>
+<path class="trace" pathLength="1" style="--start:1.000s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M243 124l8 -14"/>
+<path class="trace" pathLength="1" style="--start:1.017s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M247 125l9 -15"/>
+<path class="trace" pathLength="1" style="--start:1.034s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M251 126l10 -16"/>
+<path class="trace" pathLength="1" style="--start:1.051s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M255 124l8 -17"/>
+<path class="trace" pathLength="1" style="--start:1.068s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M259 125l9 -14"/>
+<path class="trace" pathLength="1" style="--start:1.085s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M263 126l10 -15"/>
+<path class="trace" pathLength="1" style="--start:1.102s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M267 124l8 -16"/>
+<path class="trace" pathLength="1" style="--start:1.119s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M271 125l9 -17"/>
+<path class="trace" pathLength="1" style="--start:1.136s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M275 126l10 -14"/>
+<path class="trace" pathLength="1" style="--start:1.153s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M279 124l8 -15"/>
+<path class="trace" pathLength="1" style="--start:1.000s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M311 127l12 -18"/>
+<path class="trace" pathLength="1" style="--start:1.014s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M315 128l13 -19"/>
+<path class="trace" pathLength="1" style="--start:1.028s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M319 129l14 -20"/>
+<path class="trace" pathLength="1" style="--start:1.042s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M323 130l12 -21"/>
+<path class="trace" pathLength="1" style="--start:1.056s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M327 131l13 -18"/>
+<path class="trace" pathLength="1" style="--start:1.070s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M331 132l14 -19"/>
+<path class="trace" pathLength="1" style="--start:1.084s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M335 133l12 -20"/>
+<path class="trace" pathLength="1" style="--start:1.098s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M339 134l13 -21"/>
+<path class="trace" pathLength="1" style="--start:1.112s;--time:0.170s;--ink:0.55" stroke-width="0.85" opacity="0.55"  d="M343 135l14 -18"/>
+</g><g id="silhouette">
+<path class="trace" pathLength="1" style="--start:0.650s;--time:1.040s;--ink:1" stroke-width="2.55" opacity="1"  d="M220 157C197 163 150 174 125 184Q111 188 104 202C81 250 78 271 67 312L54 372Q51 380 53 389C49 399 42 411 45 421C41 435 44 448 50 453L45 473Q45 477 53 480L99 493Q104 494 106 487L113 466C125 460 128 456 129 447Q137 441 138 425Q144 413 144 391L149 365L153 341"/>
+<path class="trace" pathLength="1" style="--start:0.755s;--time:1.040s;--ink:1" stroke-width="2.55" opacity="1" transform="translate(600 0) scale(-1 1)" d="M220 157C197 163 150 174 125 184Q111 188 104 202C81 250 78 271 67 312L54 372Q51 380 53 389C49 399 42 411 45 421C41 435 44 448 50 453L45 473Q45 477 53 480L99 493Q104 494 106 487L113 466C125 460 128 456 129 447Q137 441 138 425Q144 413 144 391L149 365L153 341"/>
+<path class="trace" pathLength="1" style="--start:0.910s;--time:0.880s;--ink:1" stroke-width="2.55" opacity="1"  d="M151 297Q156 340 151 365C148 385 156 412 152 430L148 449Q146 457 151 466Q148 474 154 480L159 488L158 506Q160 514 170 515C205 521 266 519 300 519"/>
+<path class="trace" pathLength="1" style="--start:1.015s;--time:0.880s;--ink:1" stroke-width="2.55" opacity="1" transform="translate(600 0) scale(-1 1)" d="M151 297Q156 340 151 365C148 385 156 412 152 430L148 449Q146 457 151 466Q148 474 154 480L159 488L158 506Q160 514 170 515C205 521 266 519 300 519"/>
+<path class="trace" pathLength="1" style="--start:1.110s;--time:0.710s;--ink:0.9" stroke-width="1.45" opacity="0.9"  d="M124 185C112 203 128 228 134 245C142 268 144 290 152 306M119 188Q109 202 122 233T145 299M154 305Q158 290 152 264M149 294L140 252"/>
+<path class="trace" pathLength="1" style="--start:1.215s;--time:0.710s;--ink:0.9" stroke-width="1.45" opacity="0.9" transform="translate(600 0) scale(-1 1)" d="M124 185C112 203 128 228 134 245C142 268 144 290 152 306M119 188Q109 202 122 233T145 299M154 305Q158 290 152 264M149 294L140 252"/>
+<path class="trace" pathLength="1" style="--start:1.300s;--time:0.680s;--ink:1" stroke-width="1.85" opacity="1"  d="M50 453Q65 449 78 458T113 466M51 448Q68 444 81 454T115 460M159 487C198 494 254 491 300 493M155 481C208 490 260 484 300 487"/>
+<path class="trace" pathLength="1" style="--start:1.405s;--time:0.680s;--ink:1" stroke-width="1.85" opacity="1" transform="translate(600 0) scale(-1 1)" d="M50 453Q65 449 78 458T113 466M51 448Q68 444 81 454T115 460M159 487C198 494 254 491 300 493M155 481C208 490 260 484 300 487"/>
+<path class="trace" pathLength="1" style="--start:1.540s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M50.0 474.0l5 -20.5"/>
+<path class="trace" pathLength="1" style="--start:1.540s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M550.0 474.0l-5 -20.5"/>
+<path class="trace" pathLength="1" style="--start:1.554s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M53.8 475.1l5 -20.0"/>
+<path class="trace" pathLength="1" style="--start:1.554s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M546.2 475.1l-5 -20.0"/>
+<path class="trace" pathLength="1" style="--start:1.568s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M57.6 476.1l5 -19.5"/>
+<path class="trace" pathLength="1" style="--start:1.568s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M542.4 476.1l-5 -19.5"/>
+<path class="trace" pathLength="1" style="--start:1.582s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M61.4 477.2l5 -19.0"/>
+<path class="trace" pathLength="1" style="--start:1.582s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M538.6 477.2l-5 -19.0"/>
+<path class="trace" pathLength="1" style="--start:1.596s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M65.2 478.2l5 -18.5"/>
+<path class="trace" pathLength="1" style="--start:1.596s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M534.8 478.2l-5 -18.5"/>
+<path class="trace" pathLength="1" style="--start:1.610s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M69.0 479.3l5 -18.0"/>
+<path class="trace" pathLength="1" style="--start:1.610s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M531.0 479.3l-5 -18.0"/>
+<path class="trace" pathLength="1" style="--start:1.624s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M72.8 480.4l5 -17.5"/>
+<path class="trace" pathLength="1" style="--start:1.624s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M527.2 480.4l-5 -17.5"/>
+<path class="trace" pathLength="1" style="--start:1.638s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M76.6 481.4l5 -17.0"/>
+<path class="trace" pathLength="1" style="--start:1.638s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M523.4 481.4l-5 -17.0"/>
+<path class="trace" pathLength="1" style="--start:1.652s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M80.4 482.5l5 -17.5"/>
+<path class="trace" pathLength="1" style="--start:1.652s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M519.6 482.5l-5 -17.5"/>
+<path class="trace" pathLength="1" style="--start:1.666s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M84.2 483.5l5 -18.0"/>
+<path class="trace" pathLength="1" style="--start:1.666s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M515.8 483.5l-5 -18.0"/>
+<path class="trace" pathLength="1" style="--start:1.680s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M88.0 484.6l5 -18.5"/>
+<path class="trace" pathLength="1" style="--start:1.680s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M512.0 484.6l-5 -18.5"/>
+<path class="trace" pathLength="1" style="--start:1.694s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M91.8 485.7l5 -19.0"/>
+<path class="trace" pathLength="1" style="--start:1.694s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M508.2 485.7l-5 -19.0"/>
+<path class="trace" pathLength="1" style="--start:1.708s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M95.6 486.7l5 -19.5"/>
+<path class="trace" pathLength="1" style="--start:1.708s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M504.4 486.7l-5 -19.5"/>
+<path class="trace" pathLength="1" style="--start:1.722s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M99.4 487.8l5 -20.0"/>
+<path class="trace" pathLength="1" style="--start:1.722s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M500.6 487.8l-5 -20.0"/>
+<path class="trace" pathLength="1" style="--start:1.736s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M103.2 488.8l5 -20.5"/>
+<path class="trace" pathLength="1" style="--start:1.736s;--time:0.200s;--ink:0.68" stroke-width="0.85" opacity="0.68"  d="M496.8 488.8l-5 -20.5"/>
+<path class="trace" pathLength="1" style="--start:1.550s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M164.0 492.2v19"/>
+<path class="trace" pathLength="1" style="--start:1.556s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M168.4 492.7v18"/>
+<path class="trace" pathLength="1" style="--start:1.562s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M172.8 493.1v17"/>
+<path class="trace" pathLength="1" style="--start:1.568s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M177.2 493.5v19"/>
+<path class="trace" pathLength="1" style="--start:1.574s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M181.6 493.8v18"/>
+<path class="trace" pathLength="1" style="--start:1.580s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M186.0 494.1v17"/>
+<path class="trace" pathLength="1" style="--start:1.586s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M190.4 494.4v19"/>
+<path class="trace" pathLength="1" style="--start:1.592s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M194.8 494.6v18"/>
+<path class="trace" pathLength="1" style="--start:1.598s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M199.2 494.9v17"/>
+<path class="trace" pathLength="1" style="--start:1.604s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M203.6 495.0v19"/>
+<path class="trace" pathLength="1" style="--start:1.610s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M208.0 495.2v18"/>
+<path class="trace" pathLength="1" style="--start:1.616s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M212.4 495.4v17"/>
+<path class="trace" pathLength="1" style="--start:1.622s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M216.8 495.5v19"/>
+<path class="trace" pathLength="1" style="--start:1.628s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M221.2 495.6v18"/>
+<path class="trace" pathLength="1" style="--start:1.634s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M225.6 495.7v17"/>
+<path class="trace" pathLength="1" style="--start:1.640s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M230.0 495.7v19"/>
+<path class="trace" pathLength="1" style="--start:1.646s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M234.4 495.8v18"/>
+<path class="trace" pathLength="1" style="--start:1.652s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M238.8 495.8v17"/>
+<path class="trace" pathLength="1" style="--start:1.658s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M243.2 495.9v19"/>
+<path class="trace" pathLength="1" style="--start:1.664s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M247.6 495.9v18"/>
+<path class="trace" pathLength="1" style="--start:1.670s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M252.0 495.9v17"/>
+<path class="trace" pathLength="1" style="--start:1.676s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M256.4 496.0v19"/>
+<path class="trace" pathLength="1" style="--start:1.682s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M260.8 496.0v18"/>
+<path class="trace" pathLength="1" style="--start:1.688s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M265.2 496.0v17"/>
+<path class="trace" pathLength="1" style="--start:1.694s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M269.6 496.0v19"/>
+<path class="trace" pathLength="1" style="--start:1.700s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M274.0 496.0v18"/>
+<path class="trace" pathLength="1" style="--start:1.706s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M278.4 496.0v17"/>
+<path class="trace" pathLength="1" style="--start:1.712s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M282.8 496.0v19"/>
+<path class="trace" pathLength="1" style="--start:1.718s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M287.2 496.0v18"/>
+<path class="trace" pathLength="1" style="--start:1.724s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M291.6 496.0v17"/>
+<path class="trace" pathLength="1" style="--start:1.730s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M296.0 496.0v19"/>
+<path class="trace" pathLength="1" style="--start:1.736s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M300.4 496.0v18"/>
+<path class="trace" pathLength="1" style="--start:1.742s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M304.8 496.0v17"/>
+<path class="trace" pathLength="1" style="--start:1.748s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M309.2 496.0v19"/>
+<path class="trace" pathLength="1" style="--start:1.754s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M313.6 496.0v18"/>
+<path class="trace" pathLength="1" style="--start:1.760s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M318.0 496.0v17"/>
+<path class="trace" pathLength="1" style="--start:1.766s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M322.4 496.0v19"/>
+<path class="trace" pathLength="1" style="--start:1.772s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M326.8 496.0v18"/>
+<path class="trace" pathLength="1" style="--start:1.778s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M331.2 496.0v17"/>
+<path class="trace" pathLength="1" style="--start:1.784s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M335.6 496.0v19"/>
+<path class="trace" pathLength="1" style="--start:1.790s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M340.0 496.0v18"/>
+<path class="trace" pathLength="1" style="--start:1.796s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M344.4 496.0v17"/>
+<path class="trace" pathLength="1" style="--start:1.802s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M348.8 495.9v19"/>
+<path class="trace" pathLength="1" style="--start:1.808s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M353.2 495.9v18"/>
+<path class="trace" pathLength="1" style="--start:1.814s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M357.6 495.9v17"/>
+<path class="trace" pathLength="1" style="--start:1.820s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M362.0 495.8v19"/>
+<path class="trace" pathLength="1" style="--start:1.826s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M366.4 495.8v18"/>
+<path class="trace" pathLength="1" style="--start:1.832s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M370.8 495.7v17"/>
+<path class="trace" pathLength="1" style="--start:1.838s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M375.2 495.6v19"/>
+<path class="trace" pathLength="1" style="--start:1.844s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M379.6 495.6v18"/>
+<path class="trace" pathLength="1" style="--start:1.850s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M384.0 495.5v17"/>
+<path class="trace" pathLength="1" style="--start:1.856s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M388.4 495.3v19"/>
+<path class="trace" pathLength="1" style="--start:1.862s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M392.8 495.2v18"/>
+<path class="trace" pathLength="1" style="--start:1.868s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M397.2 495.0v17"/>
+<path class="trace" pathLength="1" style="--start:1.874s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M401.6 494.8v19"/>
+<path class="trace" pathLength="1" style="--start:1.880s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M406.0 494.6v18"/>
+<path class="trace" pathLength="1" style="--start:1.886s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M410.4 494.4v17"/>
+<path class="trace" pathLength="1" style="--start:1.892s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M414.8 494.1v19"/>
+<path class="trace" pathLength="1" style="--start:1.898s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M419.2 493.8v18"/>
+<path class="trace" pathLength="1" style="--start:1.904s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M423.6 493.4v17"/>
+<path class="trace" pathLength="1" style="--start:1.910s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M428.0 493.0v19"/>
+<path class="trace" pathLength="1" style="--start:1.916s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M432.4 492.6v18"/>
+<path class="trace" pathLength="1" style="--start:1.922s;--time:0.210s;--ink:0.62" stroke-width="0.77" opacity="0.62"  d="M436.8 492.1v17"/>
+</g><g id="pocket">
+<path class="trace" pathLength="1" style="--start:1.560s;--time:0.730s;--ink:1" stroke-width="1.95" opacity="1"  d="M300 351L243 351Q238 351 237 355C230 380 217 401 194 414Q191 416 191 421L190 461Q191 467 199 467L300 468"/>
+<path class="trace" pathLength="1" style="--start:1.665s;--time:0.730s;--ink:1" stroke-width="1.95" opacity="1" transform="translate(600 0) scale(-1 1)" d="M300 351L243 351Q238 351 237 355C230 380 217 401 194 414Q191 416 191 421L190 461Q191 467 199 467L300 468"/>
+<path class="trace" pathLength="1" style="--start:1.750s;--time:0.620s;--ink:0.8" stroke-width="1.1" opacity="0.8"  d="M246 353C237 388 223 408 192 425M250 355C243 386 219 418 193 428M197 439L196 462H300M261 356H300"/>
+<path class="trace" pathLength="1" style="--start:1.855s;--time:0.620s;--ink:0.8" stroke-width="1.1" opacity="0.8" transform="translate(600 0) scale(-1 1)" d="M246 353C237 388 223 408 192 425M250 355C243 386 219 418 193 428M197 439L196 462H300M261 356H300"/>
+<path class="trace" pathLength="1" style="--start:1.840s;--time:0.420s;--ink:0.83" stroke-width="1.4" opacity="0.83"  d="M191 417l11 3M236 351l9 6M204 444q24 -9 40 -8M241 380l3 -13"/>
+<path class="trace" pathLength="1" style="--start:1.945s;--time:0.420s;--ink:0.83" stroke-width="1.4" opacity="0.83" transform="translate(600 0) scale(-1 1)" d="M191 417l11 3M236 351l9 6M204 444q24 -9 40 -8M241 380l3 -13"/>
+</g><g id="folds">
+<path class="trace" pathLength="1" style="--start:1.500s;--time:0.580s;--ink:0.78" stroke-width="1.26" opacity="0.78"  d="M109 203Q87 251 86 274M85 276Q86 259 101 246M91 265L77 299M77 312Q86 295 104 286"/>
+<path class="trace" pathLength="1" style="--start:1.605s;--time:0.580s;--ink:0.78" stroke-width="1.26" opacity="0.78" transform="translate(600 0) scale(-1 1)" d="M109 203Q87 251 86 274M85 276Q86 259 101 246M91 265L77 299M77 312Q86 295 104 286"/>
+<path class="trace" pathLength="1" style="--start:1.565s;--time:0.580s;--ink:0.78" stroke-width="1.26" opacity="0.78"  d="M147 310Q133 329 133 350M144 321L125 391Q121 411 114 420M142 384Q130 420 122 428"/>
+<path class="trace" pathLength="1" style="--start:1.670s;--time:0.580s;--ink:0.78" stroke-width="1.26" opacity="0.78" transform="translate(600 0) scale(-1 1)" d="M147 310Q133 329 133 350M144 321L125 391Q121 411 114 420M142 384Q130 420 122 428"/>
+<path class="trace" pathLength="1" style="--start:1.630s;--time:0.580s;--ink:0.78" stroke-width="1.26" opacity="0.78"  d="M55 392Q74 379 86 378M56 396L72 389M66 444Q51 439 48 427M129 440Q120 452 88 452M91 448L116 442"/>
+<path class="trace" pathLength="1" style="--start:1.735s;--time:0.580s;--ink:0.78" stroke-width="1.26" opacity="0.78" transform="translate(600 0) scale(-1 1)" d="M55 392Q74 379 86 378M56 396L72 389M66 444Q51 439 48 427M129 440Q120 452 88 452M91 448L116 442"/>
+<path class="trace" pathLength="1" style="--start:1.695s;--time:0.580s;--ink:0.78" stroke-width="1.26" opacity="0.78"  d="M152 323Q169 290 171 256M156 324L177 298M156 330Q169 321 177 316M152 360Q165 333 187 323"/>
+<path class="trace" pathLength="1" style="--start:1.800s;--time:0.580s;--ink:0.78" stroke-width="1.26" opacity="0.78" transform="translate(600 0) scale(-1 1)" d="M152 323Q169 290 171 256M156 324L177 298M156 330Q169 321 177 316M152 360Q165 333 187 323"/>
+<path class="trace" pathLength="1" style="--start:1.760s;--time:0.580s;--ink:0.78" stroke-width="1.26" opacity="0.78"  d="M152 451Q156 433 176 410M156 467Q164 449 180 446M159 474Q180 468 212 478M161 480L176 477"/>
+<path class="trace" pathLength="1" style="--start:1.865s;--time:0.580s;--ink:0.78" stroke-width="1.26" opacity="0.78" transform="translate(600 0) scale(-1 1)" d="M152 451Q156 433 176 410M156 467Q164 449 180 446M159 474Q180 468 212 478M161 480L176 477"/>
+<path class="trace" pathLength="1" style="--start:1.825s;--time:0.580s;--ink:0.78" stroke-width="1.26" opacity="0.78"  d="M206 170L176 175M216 164Q230 174 246 176M166 189Q153 187 138 191M278 476L251 479"/>
+<path class="trace" pathLength="1" style="--start:1.930s;--time:0.580s;--ink:0.78" stroke-width="1.26" opacity="0.78" transform="translate(600 0) scale(-1 1)" d="M206 170L176 175M216 164Q230 174 246 176M166 189Q153 187 138 191M278 476L251 479"/>
+<path class="trace" pathLength="1" style="--start:1.890s;--time:0.580s;--ink:0.48" stroke-width="0.87" opacity="0.48"  d="M63 343L54 383M107 194L86 239M202 159L146 174M160 518L201 523M127 448L115 464"/>
+<path class="trace" pathLength="1" style="--start:1.995s;--time:0.580s;--ink:0.48" stroke-width="0.87" opacity="0.48" transform="translate(600 0) scale(-1 1)" d="M63 343L54 383M107 194L86 239M202 159L146 174M160 518L201 523M127 448L115 464"/>
+<path class="trace" pathLength="1" style="--start:1.980s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53"  d="M156 347l11 -16"/>
+<path class="trace" pathLength="1" style="--start:2.085s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53" transform="translate(600 0) scale(-1 1)" d="M156 347l11 -16"/>
+<path class="trace" pathLength="1" style="--start:1.990s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56"  d="M112 430l11 -16"/>
+<path class="trace" pathLength="1" style="--start:2.095s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56" transform="translate(600 0) scale(-1 1)" d="M112 430l11 -16"/>
+<path class="trace" pathLength="1" style="--start:2.013s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53"  d="M157 350l10 -15"/>
+<path class="trace" pathLength="1" style="--start:2.118s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53" transform="translate(600 0) scale(-1 1)" d="M157 350l10 -15"/>
+<path class="trace" pathLength="1" style="--start:2.020s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56"  d="M109 431l10 -15"/>
+<path class="trace" pathLength="1" style="--start:2.125s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56" transform="translate(600 0) scale(-1 1)" d="M109 431l10 -15"/>
+<path class="trace" pathLength="1" style="--start:2.046s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53"  d="M158 353l9 -14"/>
+<path class="trace" pathLength="1" style="--start:2.151s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53" transform="translate(600 0) scale(-1 1)" d="M158 353l9 -14"/>
+<path class="trace" pathLength="1" style="--start:2.050s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56"  d="M106 432l9 -14"/>
+<path class="trace" pathLength="1" style="--start:2.155s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56" transform="translate(600 0) scale(-1 1)" d="M106 432l9 -14"/>
+<path class="trace" pathLength="1" style="--start:2.079s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53"  d="M159 356l8 -13"/>
+<path class="trace" pathLength="1" style="--start:2.184s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53" transform="translate(600 0) scale(-1 1)" d="M159 356l8 -13"/>
+<path class="trace" pathLength="1" style="--start:2.080s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56"  d="M103 433l8 -13"/>
+<path class="trace" pathLength="1" style="--start:2.185s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56" transform="translate(600 0) scale(-1 1)" d="M103 433l8 -13"/>
+<path class="trace" pathLength="1" style="--start:2.112s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53"  d="M160 359l7 -12"/>
+<path class="trace" pathLength="1" style="--start:2.217s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53" transform="translate(600 0) scale(-1 1)" d="M160 359l7 -12"/>
+<path class="trace" pathLength="1" style="--start:2.110s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56"  d="M100 434l7 -12"/>
+<path class="trace" pathLength="1" style="--start:2.215s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56" transform="translate(600 0) scale(-1 1)" d="M100 434l7 -12"/>
+<path class="trace" pathLength="1" style="--start:2.145s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53"  d="M161 362l6 -11"/>
+<path class="trace" pathLength="1" style="--start:2.250s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53" transform="translate(600 0) scale(-1 1)" d="M161 362l6 -11"/>
+<path class="trace" pathLength="1" style="--start:2.140s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56"  d="M97 435l6 -11"/>
+<path class="trace" pathLength="1" style="--start:2.245s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56" transform="translate(600 0) scale(-1 1)" d="M97 435l6 -11"/>
+<path class="trace" pathLength="1" style="--start:2.178s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53"  d="M162 365l5 -10"/>
+<path class="trace" pathLength="1" style="--start:2.283s;--time:0.210s;--ink:0.53" stroke-width="1" opacity="0.53" transform="translate(600 0) scale(-1 1)" d="M162 365l5 -10"/>
+<path class="trace" pathLength="1" style="--start:2.170s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56"  d="M94 436l5 -10"/>
+<path class="trace" pathLength="1" style="--start:2.275s;--time:0.230s;--ink:0.56" stroke-width="0.9" opacity="0.56" transform="translate(600 0) scale(-1 1)" d="M94 436l5 -10"/>
+</g><g id="wordmark" transform="translate(300 246) skewX(-10) translate(-300 -246)">
+<path class="trace" pathLength="1" style="--start:2.270s;--time:0.470s;--ink:1" stroke-width="1.25" opacity="1"  d="M244 219H278V253Q278 274 255 274Q232 274 232 253H247Q247 261 255 261Q263 261 263 253V232H244Z"/>
+<path class="trace" pathLength="1" style="--start:2.405s;--time:0.470s;--ink:1" stroke-width="1.25" opacity="1"  d="M276 273L293 219H312L329 273H313L311 264H294L291 273ZM297 252H308L302.5 232Z"/>
+<path class="trace" pathLength="1" style="--start:2.540s;--time:0.470s;--ink:1" stroke-width="1.25" opacity="1"  d="M375 236H360Q359 230 353 230Q346 230 346 235Q346 238 356 240Q375 243 375 257Q375 274 352 274Q329 274 329 255H344Q344 262 353 262Q360 262 360 258Q360 254 350 252Q331 248 331 235Q331 218 353 218Q374 218 375 236Z"/>
+<path class="solid" stroke="none" fill="#f8f8f6" fill-rule="evenodd" d="M244 219H278V253Q278 274 255 274Q232 274 232 253H247Q247 261 255 261Q263 261 263 253V232H244Z M276 273L293 219H312L329 273H313L311 264H294L291 273ZM297 252H308L302.5 232Z M375 236H360Q359 230 353 230Q346 230 346 235Q346 238 356 240Q375 243 375 257Q375 274 352 274Q329 274 329 255H344Q344 262 353 262Q360 262 360 258Q360 254 350 252Q331 248 331 235Q331 218 353 218Q374 218 375 236Z"/>
+</g></svg>

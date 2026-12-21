@@ -1,0 +1,395 @@
+{
+  "revision": "demo-001",
+  "demo": true,
+  "chapters": [
+    {
+      "productId": "JAS-001",
+      "colorId": "obsidian",
+      "slug": "001-obsidian"
+    },
+    {
+      "productId": "JAS-001",
+      "colorId": "chalk",
+      "slug": "001-chalk"
+    },
+    {
+      "productId": "JAS-001",
+      "colorId": "ash",
+      "slug": "001-ash"
+    }
+  ],
+  "products": [
+    {
+      "id": "JAS-001",
+      "slug": "obsidian",
+      "name": "Obsidian",
+      "cut": "Oversized pullover hoodie",
+      "demo": true,
+      "approved": false,
+      "model": "/assets/models/JAS_001_Obsidian.glb",
+      "chartCm": null,
+      "colors": [
+        {
+          "id": "obsidian",
+          "name": "Obsidian",
+          "hex": "#242529",
+          "approved": false,
+          "posters": {
+            "front": "/assets/posters/obsidian-front.webp",
+            "side": "/assets/posters/obsidian-side.webp",
+            "back": "/assets/posters/obsidian-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-001-OBSIDIAN-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-OBSIDIAN-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-OBSIDIAN-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-OBSIDIAN-XL",
+              "size": "XL",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        },
+        {
+          "id": "chalk",
+          "name": "Chalk",
+          "hex": "#F4F1EA",
+          "approved": false,
+          "posters": {
+            "front": "/assets/posters/chalk-front.webp",
+            "side": "/assets/posters/chalk-side.webp",
+            "back": "/assets/posters/chalk-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-001-CHALK-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-CHALK-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-CHALK-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-CHALK-XL",
+              "size": "XL",
+              "available": false,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        },
+        {
+          "id": "ash",
+          "name": "Ash",
+          "hex": "#969692",
+          "approved": false,
+          "posters": {
+            "front": "/assets/posters/ash-front.webp",
+            "side": "/assets/posters/ash-side.webp",
+            "back": "/assets/posters/ash-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-001-ASH-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-ASH-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-ASH-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-ASH-XL",
+              "size": "XL",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        },
+        {
+          "id": "sand",
+          "name": "Sand",
+          "hex": "#CEB99C",
+          "approved": false,
+          "posters": {
+            "front": "/assets/posters/sand-front.webp",
+            "side": "/assets/posters/sand-side.webp",
+            "back": "/assets/posters/sand-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-001-SAND-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-SAND-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-SAND-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-SAND-XL",
+              "size": "XL",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        },
+        {
+          "id": "pine",
+          "name": "Pine",
+          "hex": "#344D42",
+          "approved": false,
+          "posters": {
+            "front": "/assets/posters/pine-front.webp",
+            "side": "/assets/posters/pine-side.webp",
+            "back": "/assets/posters/pine-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-001-PINE-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-PINE-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-PINE-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-PINE-XL",
+              "size": "XL",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "name": "Ink",
+          "hex": "#243657",
+          "approved": false,
+          "posters": {
+            "front": "/assets/posters/ink-front.webp",
+            "side": "/assets/posters/ink-side.webp",
+            "back": "/assets/posters/ink-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-001-INK-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-INK-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-INK-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-INK-XL",
+              "size": "XL",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        },
+        {
+          "id": "oxblood",
+          "name": "Oxblood",
+          "hex": "#752836",
+          "approved": false,
+          "posters": {
+            "front": "/assets/posters/oxblood-front.webp",
+            "side": "/assets/posters/oxblood-side.webp",
+            "back": "/assets/posters/oxblood-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-001-OXBLOOD-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-OXBLOOD-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-OXBLOOD-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-OXBLOOD-XL",
+              "size": "XL",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        },
+        {
+          "id": "clay",
+          "name": "Clay",
+          "hex": "#B9694D",
+          "approved": false,
+          "posters": {
+            "front": "/assets/posters/clay-front.webp",
+            "side": "/assets/posters/clay-side.webp",
+            "back": "/assets/posters/clay-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-001-CLAY-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-CLAY-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-CLAY-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-001-CLAY-XL",
+              "size": "XL",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
