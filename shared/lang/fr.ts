@@ -156,22 +156,21 @@ const fr: Copy = {
   demo: 'Aperçu uniquement : utilisez des informations fictives. Aucune commande ne sera envoyée.',
   mail: {
     banner:
-      'Ce site est encore en construction. Vous ne pouvez pas encore payer ici, mais vous pouvez commander par e-mail.',
+      'Ce site est encore en construction. Vous ne pouvez pas encore payer ici, mais vous pouvez nous envoyer votre commande.',
     title: 'Le paiement en ligne n’est pas encore prêt',
-    text: 'Ce site est encore en construction : vous ne pouvez pas encore payer ici. Vous pouvez quand même commander votre sweat en nous écrivant par e-mail.',
+    text: 'Ce site est encore en construction : vous ne pouvez pas encore payer ici. Vous pouvez quand même commander votre sweat : envoyez-nous vos informations et nous réglerons la suite par e-mail.',
     next: 'Nous vous répondrons avec le total et la façon de payer. Dès réception de votre paiement, nous expédierons le sweat à votre adresse.',
-    safe: 'N’indiquez pas vos données de carte ou de compte bancaire dans l’e-mail.',
+    replyTo: 'Notre réponse sera envoyée à',
+    safe: 'Ne nous envoyez pas vos données de carte ou de compte bancaire par e-mail.',
     send: 'Envoyer mes informations',
     home: 'Retour à la page d’accueil',
-    sent: 'Appuyez maintenant sur Envoyer dans votre messagerie',
-    check:
-      'Votre messagerie devrait s’ouvrir avec votre commande déjà remplie. Vérifiez-la, puis appuyez sur Envoyer. Nous ne recevrons votre commande qu’à ce moment-là.',
-    fallback: 'Rien ne s’est ouvert, ou l’e-mail est vide ? Copiez votre commande et envoyez-la à',
-    copy: 'Copier ma commande',
-    copied: 'Copié',
-    hello: 'Bonjour JAS, je souhaite commander ce sweat.',
+    sent: 'Nous avons reçu votre commande',
+    thanks:
+      'Merci ! Nous vous enverrons par e-mail le total et la façon de payer. Vous n’avez encore rien payé.',
+    spam: 'Pas d’e-mail de notre part ? Vérifiez vos courriers indésirables ou écrivez à',
+    failed: 'Nous n’avons pas pu confirmer l’envoi de votre commande. Réessayez ou écrivez à',
     privacy:
-      'Vos informations restent dans cet onglet. Si vous commandez par e-mail, c’est votre propre messagerie qui les envoie à JAS. Le site retient uniquement la langue choisie, sur votre appareil.',
+      'Vos informations restent dans cet onglet jusqu’à l’envoi. Le site les transmet alors à JAS par e-mail et n’en garde aucune copie. Il retient uniquement la langue choisie, sur votre appareil.',
     terms:
       'JAS vous indiquera par e-mail, avant le paiement, le délai d’expédition et les conditions de retour, d’échange et d’annulation.',
   },

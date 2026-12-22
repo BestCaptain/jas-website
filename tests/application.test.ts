@@ -8,7 +8,6 @@ import { payments, paymentsFor } from '../shared/payments'
 import { regions, fields } from '../shared/validation'
 import { suggest } from '../shared/sizing'
 import { bodyOf, convert, nobody } from '../src/SizeFinder'
-import { mailLink } from '../src/MailOrder'
 import { choose, languages } from '../src/language'
 import { copies } from './fixtures/copies'
 import { sample, catalog, liveCatalog } from '../worker/catalog'
@@ -385,30 +384,101 @@ test('height and weight lead to a size, never to a smaller one for a bigger body
   assert.deepEqual(convert(nobody, 'inch'), nobody)
 })
 
-test('a contact address turns on orders by email in the demo and nothing else', async () => {
-  const get = async (path: string, SUPPORT_EMAIL?: string, method = 'GET') =>
+test('an order by email reaches the inbox once it is complete and allowed', async () => {
+  type Message = { from: unknown; to: string; replyTo: string; subject: string; text: string }
+  const outbox: Message[] = []
+  let fail = false,
+    allowed = true
+  const all = {
+    ORDER_MODE: 'demo',
+    SUPPORT_EMAIL: 'orders@example.com',
+    ORDER_INBOX: 'owner@example.com',
+    MAILER: {
+      send: async (m: Message) => {
+        if (fail) throw Object.assign(Error('owner@example.com'), { code: 'E_DELIVERY_FAILED' })
+        outbox.push(m)
+        return { messageId: '1' }
+      },
+    },
+    MAIL_LIMIT: { limit: async () => ({ success: allowed }) },
+  }
+  const call = (path: string, init: RequestInit = {}, env: object = all) =>
     handle(
-      new Request('https://shop.test' + path, { method }),
-      { ORDER_MODE: 'demo', SUPPORT_EMAIL } as Parameters<typeof handle>[1],
+      new Request('https://shop.test' + path, init),
+      env as Parameters<typeof handle>[1],
       {} as ExecutionContext,
     )
-  const store = async (address?: string) =>
-    (await (await get('/api/catalog', address)).json()) as { demo: boolean; support?: string }
-  assert.equal((await store()).support, undefined)
-  assert.equal((await store('not an address')).support, undefined)
-  const open = await store('orders@example.com')
-  assert.equal(open.support, 'orders@example.com')
-  assert.equal(open.demo, true)
-  assert.equal((await get('/api/order-requests', 'orders@example.com', 'POST')).status, 403)
-})
-test('the email link keeps every character and stays short enough for Windows', () => {
-  const body = 'Name & Co\n+86 138 0013 8000\n上海市 100% #5?'
-  const link = new URL(mailLink('orders@example.com', 'JAS order: A / B', body))
-  assert.equal(link.pathname, 'orders@example.com')
-  // Mail apps read a plus as a plus, not as a space.
-  assert.ok(!link.search.includes('+'))
-  assert.equal(link.searchParams.get('body'), body.replaceAll('\n', '\r\n'))
-  const long = mailLink('orders@example.com', 'JAS order', '上'.repeat(400))
-  assert.ok(long.length < 1900)
-  assert.equal(new URL(long).searchParams.get('body'), '')
+  const key = crypto.randomUUID()
+  const order = { ...demo, revision: sample.revision }
+  const post = (body: unknown, env?: object, headers: object = {}) =>
+    call(
+      '/api/email-orders',
+      {
+        method: 'POST',
+        headers: {
+          Origin: 'https://shop.test',
+          'Content-Type': 'application/json',
+          'Idempotency-Key': key,
+          ...headers,
+        },
+        body: JSON.stringify(body),
+      },
+      env,
+    )
+  const read = async (r: Response) =>
+    (await r.json()) as { reference: string; code: string; fields: Record<string, string> }
+  // Without the inbox, the address or the sender, the site stays a plain demo.
+  for (const missing of ['ORDER_INBOX', 'SUPPORT_EMAIL', 'MAILER']) {
+    const env = { ...all, [missing]: undefined }
+    const store = (await (await call('/api/catalog', {}, env)).json()) as { support?: string }
+    assert.equal(store.support, undefined, missing)
+    assert.equal((await post(order, env)).status, 403, missing)
+  }
+  const open = await (await call('/api/catalog')).text()
+  assert.ok(open.includes('orders@example.com'))
+  assert.ok(!open.includes('owner@'), 'the private inbox stays private')
+
+  const sent = await post(order)
+  assert.equal(sent.status, 201)
+  const { reference } = await read(sent)
+  assert.match(reference, /^JAS-[0-9A-F]{10}$/)
+  const [m] = outbox
+  assert.equal(m.to, 'owner@example.com')
+  assert.equal(m.replyTo, order.contact.email)
+  assert.ok(m.subject.includes(reference))
+  for (const part of [order.contact.fullName, order.delivery.line1, order.delivery.city, 'USD '])
+    assert.ok(m.text.includes(part), part)
+  // A retry has the same reference. The method may still be open.
+  assert.equal((await read(await post({ ...order, payment: '' }))).reference, reference)
+  assert.match(outbox[1].text, /Payment: not chosen yet/)
+  assert.equal(outbox.length, 2)
+
+  const refused = async (body: unknown, status: number, headers?: object) => {
+    const r = await post(body, undefined, headers)
+    assert.equal(r.status, status, JSON.stringify(body).slice(0, 80))
+    return read(r)
+  }
+  const wrong = await refused({ ...order, contact: { ...order.contact, email: 'a@b\nBcc: c@d.e' } }, 422)
+  assert.ok(wrong.fields.email)
+  await refused({ ...order, delivery: { ...order.delivery, countryCode: 'ZZ' } }, 422)
+  await refused({ ...order, extra: 1 }, 422)
+  await refused(null, 422)
+  await refused({ ...order, payment: '', delivery: null }, 422)
+  await refused({ ...order, sku: 'NOPE' }, 409)
+  await refused({ ...order, revision: 'old' }, 409)
+  await refused({ ...order, extra: 'x'.repeat(13000) }, 413)
+  await refused(order, 403, { Origin: 'https://other.test' })
+  await refused(order, 415, { 'Content-Type': 'text/plain' })
+  await refused(order, 422, { 'Idempotency-Key': 'short' })
+  allowed = false
+  await refused(order, 429)
+  allowed = true
+  fail = true
+  const log = console.error,
+    lines: unknown[] = []
+  console.error = (...a: unknown[]) => lines.push(a.join(' '))
+  assert.equal((await refused(order, 502)).code, 'not_sent')
+  console.error = log
+  assert.deepEqual(lines, ['order email failed E_DELIVERY_FAILED'])
+  assert.equal(outbox.length, 2)
 })

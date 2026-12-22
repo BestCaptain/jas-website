@@ -654,18 +654,13 @@ test('demo Worker contract, privacy headers and restricted staff', async ({ requ
   )
 })
 
-test('payment notice: order by email or back to the main page', async ({ browser }) => {
+test('payment notice: send the order or go back to the main page', async ({ browser }) => {
   const context = await browser.newContext({
     baseURL: 'http://127.0.0.1:8787',
     viewport: { width: 390, height: 844 },
-    permissions: ['clipboard-read', 'clipboard-write'],
     reducedMotion: 'reduce',
   })
   const p = await context.newPage()
-  let posts = 0
-  p.on('request', (r) => {
-    if (r.method() === 'POST') posts++
-  })
   await p.route('**/api/catalog', async (route) => {
     const response = await route.fetch()
     await route.fulfill({
@@ -673,51 +668,77 @@ test('payment notice: order by email or back to the main page', async ({ browser
       json: { ...(await response.json()), support: 'orders@example.com' },
     })
   })
+  // The answers of the site, in turn.
+  const answers = [
+    { status: 502, json: { code: 'not_sent' } },
+    { status: 429, json: { code: 'limited' } },
+    { status: 201, json: { reference: 'JAS-0123456789', status: 'sent' } },
+  ]
+  const posts: { key: string; body: { payment: string; contact: { fullName: string } } }[] = []
+  await p.route('**/api/email-orders', async (route) => {
+    const r = route.request()
+    posts.push({ key: r.headers()['idempotency-key'], body: r.postDataJSON() })
+    await route.fulfill(answers[posts.length - 1])
+  })
+  const fillIn = async () => {
+    await p.getByRole('radio', { name: 'M', exact: true }).check()
+    await button(p, 'Continue to delivery').click()
+    for (const [key, value] of Object.entries({
+      fullName: 'Li & Co',
+      email: 'demo@example.com',
+      phone: '+8613800138000',
+      city: '上海',
+      line1: 'Example 1',
+      postalCode: '200000',
+      region: '上海',
+      district: 'Example',
+    }))
+      await p.locator('#' + key).fill(value)
+    await p.locator('#countryCode').selectOption('CN')
+    await button(p, 'Continue to payment').click()
+  }
+  const w = copies.en.mail
   await p.goto('/order/mens-hoodie?color=red')
-  await expect(p.locator('.demo')).toHaveText(copies.en.mail.banner)
+  await expect(p.locator('.demo')).toHaveText(w.banner)
   await expect(p.locator('.progress li')).toHaveCount(3)
-  await p.getByRole('radio', { name: 'M', exact: true }).check()
-  await button(p, 'Continue to delivery').click()
-  for (const [key, value] of Object.entries({
-    fullName: 'Li & Co',
-    email: 'demo@example.com',
-    phone: '+8613800138000',
-    city: '上海',
-    line1: 'Example 1',
-    postalCode: '200000',
-  }))
-    await p.locator('#' + key).fill(value)
-  await p.locator('#countryCode').selectOption('CN')
-  await p.locator('#region').fill('上海')
-  await p.locator('#district').fill('Example')
-  await button(p, 'Continue to payment').click()
-  const notice = p.getByRole('dialog', { name: copies.en.mail.title })
-  await expect(notice).toBeVisible()
+  await fillIn()
+  const notice = p.getByRole('dialog', { name: w.title })
+  await expect(notice).toContainText('demo@example.com')
+  // Back to the main page sends nothing and keeps the entries.
+  await notice.getByRole('link', { name: w.home }).click()
+  await expect(p).toHaveURL('/')
+  await expect(p.getByRole('dialog')).toHaveCount(0)
+  await expect.poll(() => p.evaluate(() => scrollY)).toBe(0)
+  expect(posts).toHaveLength(0)
+
+  await p.goto('/order/mens-hoodie?color=red')
+  await fillIn()
   // Closing shows the payment methods, and the button there opens the notice with the choice.
   await p.keyboard.press('Escape')
   await expect(notice).toHaveCount(0)
   await p.getByRole('radio', { name: /Alipay/ }).check()
-  await button(p, copies.en.mail.send).click()
-  const send = notice.getByRole('link', { name: copies.en.mail.send })
-  const link = new URL((await send.getAttribute('href'))!)
-  expect(link.pathname).toBe('orders@example.com')
-  expect(link.searchParams.get('subject')).toBe('JAS order: Men’s Hoodie / Red / M')
-  const text = link.searchParams.get('body')!.replaceAll('\r', '')
-  for (const part of ['USD 89.00', 'Alipay', 'Li & Co', '+8613800138000', '上海', 'China'])
-    expect(text).toContain(part)
+  await button(p, w.send).click()
+  const send = notice.getByRole('button', { name: w.send })
   await send.click()
-  const sent = p.getByRole('dialog', { name: copies.en.mail.sent })
-  await expect(sent.locator('pre')).toHaveText(text)
-  await button(p, copies.en.mail.copy).click()
-  await expect(button(p, copies.en.mail.copied)).toBeVisible()
-  expect((await p.evaluate(() => navigator.clipboard.readText())).replaceAll('\r', '')).toBe(text)
-  await sent.getByRole('link', { name: copies.en.mail.home }).click()
-  await expect(p).toHaveURL('/')
-  await expect(p.getByRole('dialog')).toHaveCount(0)
-  await expect.poll(() => p.evaluate(() => scrollY)).toBe(0)
+  await expect(notice.getByRole('alert')).toContainText(w.failed)
+  await expect(notice.getByRole('alert')).toContainText('orders@example.com')
+  await send.click()
+  await expect(notice.getByRole('alert')).toContainText(copies.en.notices.rate)
+  await send.click()
+  const sent = p.getByRole('dialog', { name: w.sent })
+  await expect(sent).toContainText('JAS-0123456789')
+  await expect(sent).toContainText('demo@example.com')
+  // Tries of one order share a key.
+  expect(new Set(posts.map((x) => x.key)).size).toBe(1)
+  expect(posts[2].body.payment).toBe('alipay')
+  expect(posts[2].body.contact.fullName).toBe('Li & Co')
+  await p.keyboard.press('Escape')
+  // The form is empty again, so the order can't go out twice by accident.
+  await expect(p.locator('input[name=size]:checked')).toHaveCount(0)
+  await p.getByRole('radio', { name: 'M', exact: true }).check()
+  await button(p, 'Continue to delivery').click()
+  await expect(p.locator('#fullName')).toHaveValue('')
   await p.goto('/privacy')
-  await expect(p.getByText(copies.en.mail.privacy)).toBeVisible()
-  // The site itself sends nothing.
-  expect(posts).toBe(0)
+  await expect(p.getByText(w.privacy)).toBeVisible()
   await context.close()
 })

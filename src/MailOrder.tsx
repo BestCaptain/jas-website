@@ -1,83 +1,79 @@
-import { useState } from 'react'
-import { ArrowLeft, Check, Copy, Mail } from 'lucide-react'
+import { ArrowLeft, Mail } from 'lucide-react'
 import { t } from '../shared/copy'
 import { Modal } from './ui'
 
-/** Windows drops longer addresses without a word. */
-const LONGEST = 1900
-export function mailLink(to: string, subject: string, body: string) {
-  const link = (text: string) =>
-    `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.replaceAll('\n', '\r\n'))}`
-  const full = link(body)
-  // The dialog then offers the whole text to copy.
-  return full.length > LONGEST ? link('') : full
-}
-
-/** Until the site can take payments, the customer sends the order from their own email app. */
+/** Until the site can take payments, the order goes to JAS by email. */
 export function MailOrder({
-  to,
-  subject,
-  body,
+  support,
+  email,
+  reference,
+  problem,
+  pending,
+  send,
   close,
   home,
 }: {
-  to: string
-  subject: string
-  body: string
+  support: string
+  /** Where JAS answers. */
+  email: string
+  /** Set once the order was sent. */
+  reference: string
+  problem: string
+  pending: boolean
+  send: () => void
   close: () => void
   home: () => void
 }) {
   const w = t.mail
-  const [sent, send] = useState(false)
-  const [copied, mark] = useState(false)
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(body)
-      mark(true)
-    } catch {
-      // Without access to the clipboard, the text on screen can be selected.
-    }
-  }
-  const back = (
-    <a className="plain" href="/" onClick={home}>
-      <ArrowLeft />
-      {w.home}
+  const address = (
+    <a className="under" dir="ltr" href={'mailto:' + support}>
+      {support}
     </a>
   )
+  const reply = (
+    <p>
+      {w.replyTo} <b dir="ltr">{email}</b>
+    </p>
+  )
   return (
-    <Modal title={sent ? w.sent : w.title} close={close}>
+    <Modal title={reference ? w.sent : w.title} close={() => !pending && close()}>
       <div className="mail" aria-live="polite">
-        {sent ? (
+        {reference ? (
           <>
-            <p>{w.check}</p>
+            <p>{w.thanks}</p>
+            {reply}
             <p>
-              {w.fallback}{' '}
-              <a className="under" dir="ltr" href={'mailto:' + to}>
-                {to}
-              </a>
+              {t.reference}: <b dir="ltr">{reference}</b>
             </p>
-            <pre dir="auto" tabIndex={0}>
-              {body}
-            </pre>
-            <button type="button" className="primary" onClick={() => void copy()}>
-              {copied ? w.copied : w.copy}
-              {copied ? <Check /> : <Copy />}
-            </button>
+            <p>
+              {w.spam} {address}
+            </p>
           </>
         ) : (
           <>
             <p>{w.text}</p>
             <p>{w.next}</p>
+            {reply}
             <p>
               <b>{w.safe}</b>
             </p>
-            <a className="primary" href={mailLink(to, subject, body)} onClick={() => send(true)}>
-              {w.send}
+            {problem && (
+              <p role="alert" className="warning">
+                {problem} {problem === w.failed && address}
+              </p>
+            )}
+            <button type="button" className="primary" disabled={pending} onClick={send}>
+              {pending ? t.sending : w.send}
               <Mail />
-            </a>
+            </button>
           </>
         )}
-        {back}
+        {!pending && (
+          <a className="plain" href="/" onClick={home}>
+            <ArrowLeft />
+            {w.home}
+          </a>
+        )}
       </div>
     </Modal>
   )

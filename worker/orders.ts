@@ -1,12 +1,21 @@
-import { payload, validate, fields } from '../shared/validation'
+import { payload, validate, fields, type Payload } from '../shared/validation'
 import { resolveVariant } from '../shared/collection.mjs'
 import type { Store } from '../shared/catalog'
-import { body, failure, json } from './env'
-const digest = async (value: string) =>
-  Array.from(
-    new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))),
-    (v) => v.toString(16).padStart(2, '0'),
-  ).join('')
+import { body, digest, failure, json } from './env'
+/** The hoodie, color and size of a request, if in stock. Live orders also need an approved price. */
+export function chosen(store: Store, { productId, colorId, size, sku }: Payload) {
+  const product = store.products.find((p) => p.id === productId)
+  const color = product?.colors.find((v) => v.id === colorId)
+  const variant = color?.variants.find((v) => v.sku === sku && v.size === size)
+  if (
+    !product ||
+    !color ||
+    !variant ||
+    resolveVariant(store, productId, color.hex, size, !store.demo)?.sku !== sku
+  )
+    return null
+  return { product, color, variant }
+}
 async function throttle(req: Request, db: D1Database) {
   const minute = Math.floor(Date.now() / 60000)
   const bucket = await digest(minute + '|' + (req.headers.get('CF-Connecting-IP') || 'local'))
@@ -44,17 +53,10 @@ export async function submit(req: Request, db: D1Database, store: Store) {
   if (existing) return existing
   const result = validate(data, store.destinations, store.payments)
   if (!result.success) return json({ code: 'validation', fields: fields(result.error) }, 422)
-  const { productId, colorId, size, revision, sku, payment, language, contact: c, delivery: d } = data
-  const product = store.products.find((p) => p.id === productId)
-  const color = product?.colors.find((v) => v.id === colorId)
-  const variant = color?.variants.find((v) => v.sku === sku && v.size === size)
-  if (
-    !product ||
-    !color ||
-    !variant ||
-    resolveVariant(store, productId, color.hex, size, true)?.sku !== sku
-  )
-    return failure('unavailable_size', 409)
+  const { revision, payment, language, contact: c, delivery: d } = data
+  const item = chosen(store, data)
+  if (!item) return failure('unavailable_size', 409)
+  const { product, color, variant } = item
   if (revision !== store.revision) return failure('catalog_changed', 409)
   const id = crypto.randomUUID()
   const reference = 'JAS-' + crypto.randomUUID().replaceAll('-', '').slice(0, 14).toUpperCase()

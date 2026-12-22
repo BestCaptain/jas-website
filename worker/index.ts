@@ -1,5 +1,6 @@
 import { services } from './services'
 import { failure, json, type Env, type Services } from './env'
+import { emailOrder } from './email'
 import { submit } from './orders'
 import { notify } from './notifications'
 import { queue } from './staff'
@@ -58,6 +59,7 @@ export async function handle(req: Request, env: Env, ctx: ExecutionContext, adap
         if (response.status === 201) ctx.waitUntil(notify(env.DB, send, 1).catch(() => {}))
         return response
       }
+      if (path === '/api/email-orders' && method === 'POST') return await emailOrder(req, env, store)
       return failure('not_found', 404)
     }
     if (!['GET', 'HEAD'].includes(method)) return failure('method', 405)

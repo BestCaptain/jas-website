@@ -14,6 +14,10 @@ export type Env = {
   DESTINATIONS?: string
   PAYMENTS?: string
   SUPPORT_EMAIL?: string
+  // Orders by email while the site takes no payments. The inbox is a secret, never in the code.
+  ORDER_INBOX?: string
+  MAILER?: SendEmail
+  MAIL_LIMIT?: RateLimit
   LAUNCH_APPROVED?: string
 }
 export type Alert = {
@@ -34,6 +38,11 @@ export const json = (value: unknown, status = 200) =>
     headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' },
   })
 export const failure = (code: string, status: number) => json({ code }, status)
+export const digest = async (value: string) =>
+  Array.from(
+    new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))),
+    (v) => v.toString(16).padStart(2, '0'),
+  ).join('')
 export async function body(req: Request) {
   if (req.headers.get('content-type')?.split(';')[0].trim() !== 'application/json')
     return failure('json_required', 415)

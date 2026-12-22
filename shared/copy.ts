@@ -141,22 +141,20 @@ export const en = {
   demo: 'Preview only — use sample information. No order will be sent.',
   // Shown while orders go by email, before the site can take payments.
   mail: {
-    banner: 'We’re still building this website. You can’t pay here yet, but you can order by email.',
+    banner: 'We’re still building this website. You can’t pay here yet, but you can send us your order.',
     title: 'Online payment isn’t ready yet',
-    text: 'We’re still building this website, so you can’t pay here yet. You can still get your hoodie: send us your order by email.',
+    text: 'We’re still building this website, so you can’t pay here yet. You can still get your hoodie: send us your information, and we’ll arrange the rest by email.',
     next: 'We’ll reply with the total and how to pay. Once we receive your payment, we’ll ship the hoodie to your address.',
-    safe: 'Please don’t put card or bank details in the email.',
+    replyTo: 'Our reply goes to',
+    safe: 'Please don’t email us your card or bank details.',
     send: 'Send my information',
     home: 'Back to the main page',
-    sent: 'Now press Send in your email app',
-    check:
-      'Your email app should open with your order filled in. Check it, then press Send there. We only get your order after that.',
-    fallback: 'Nothing opened, or the email is empty? Copy your order and email it to',
-    copy: 'Copy my order',
-    copied: 'Copied',
-    hello: 'Hello JAS, I’d like to order this hoodie.',
+    sent: 'We have your order',
+    thanks: 'Thank you! We’ll email you the total and how to pay. You haven’t paid anything yet.',
+    spam: 'No email from us? Check your spam folder or write to',
+    failed: 'We couldn’t confirm that your order was sent. Try again, or write to',
     privacy:
-      'Your entries stay in this tab. If you order by email, your own email app sends them to JAS. The site only remembers the language you choose, on your device.',
+      'Your entries stay in this tab until you press Send. Then this site emails them to JAS and keeps no copy. It only remembers the language you choose, on your device.',
     terms:
       'JAS will tell you the delivery time and the return, exchange and cancellation terms by email before you pay.',
   },

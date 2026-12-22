@@ -118,6 +118,8 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
   // Until the site takes payments, an order leaves as the customer's own email.
   const byMail = store.demo ? store.support : undefined
   const [mailing, mail] = useState(false)
+  const [trouble, explain] = useState('')
+  const [sent, finish] = useState({ reference: '', email: '' })
   useEffect(() => {
     if (!locked) return
     const block = (e: BeforeUnloadEvent) => e.preventDefault()
@@ -217,6 +219,59 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
       country,
       data.instructions,
     ].filter(Boolean)
+  function order(payment: string, sku: string, colorId: string) {
+    const { fullName, email, phone, ...delivery } = data
+    const request: Omit<Payload, 'payment'> & { payment: string } = {
+      productId: p.id,
+      sku,
+      colorId,
+      size,
+      revision: store.revision,
+      quantity: 1,
+      language: language(),
+      payment,
+      contact: { fullName, email, phone },
+      delivery,
+    }
+    return request
+  }
+  async function sendMail() {
+    if (current.current.pending || !c || !row) return
+    const key = state.key || crypto.randomUUID()
+    explain('')
+    update({ pending: true, key })
+    try {
+      const result = await fetch('/api/email-orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key },
+        body: JSON.stringify(order(payment, row.sku, c.id)),
+        signal: AbortSignal.timeout(20000),
+      })
+      const answer = (await result.json()) as { reference?: string; fields?: Record<string, Problem> }
+      if (result.ok && answer.reference) {
+        finish({ reference: answer.reference, email: data.email })
+        update({ step: 0, size: '', payment: '', data: empty, key: '' })
+      } else if (result.status === 422 && answer.fields) {
+        mail(false)
+        mark(answer.fields)
+        update({ step: answer.fields.payment ? 2 : 1, key: '' })
+        warn('invalid')
+      } else if (result.status === 409) {
+        const latest = await fetch('/api/catalog', { cache: 'no-store' })
+        if (!latest.ok) throw Error()
+        setStore(await latest.json())
+        mail(false)
+        update({ step: 0, size: '', key: '' })
+        warn('conflict')
+      } else if (result.status === 429) explain(t.notices.rate)
+      else throw Error()
+    } catch {
+      // The key stays, so another try has the same reference.
+      explain(t.mail.failed)
+    } finally {
+      update({ pending: false })
+    }
+  }
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (current.current.pending || current.current.receipt || !c) return
@@ -229,20 +284,8 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
       edit({ step: 1 })
       return
     }
-    const { fullName, email, phone, ...delivery } = data
-    const request: Omit<Payload, 'payment'> & { payment: string } = {
-      productId: p.id,
-      sku: row.sku,
-      colorId: c.id,
-      size,
-      revision: store.revision,
-      quantity: 1,
-      language: language(),
-      // Asked in the next step, so check the address with a method that works there.
-      payment: step === 1 ? (methods[0] ?? 'card') : payment,
-      contact: { fullName, email, phone },
-      delivery,
-    }
+    // Asked in the next step, so check the address with a method that works there.
+    const request = order(step === 1 ? (methods[0] ?? 'card') : payment, row.sku, c.id)
     const check = validate(request, store.destinations, store.payments)
     if (!check.success) {
       const wrong = fields(check.error)
@@ -254,7 +297,11 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
       // Another country may not offer the method picked before.
       const keep = payment && methods.includes(payment) ? payment : ''
       mark({})
-      if (byMail) mail(true)
+      if (byMail) {
+        explain('')
+        finish({ reference: '', email: '' })
+        mail(true)
+      }
       if (byMail && step === 2) return
       edit({ step: step + 1, payment: keep })
       return
@@ -630,33 +677,18 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
       )}
     </>
   )
-  /** JAS reads these emails, so the item, the method and the country are in English. */
-  function letter(to: string) {
-    const item = [p.name, c!.name, size].join(' / ')
-    const country = new Intl.DisplayNames('en', { type: 'region' }).of(data.countryCode)
-    const lines = [
-      t.mail.hello,
-      '',
-      t.item + ': ' + item,
-      t.price + ': ' + price(c!, size).replace(/\s/g, ' '),
-      payment && t.payment + ': ' + methodOf(payment).name,
-      '',
-      t.delivery + ':',
-      ...address(country),
-    ]
-    return {
-      to,
-      subject: 'JAS order: ' + item,
-      body: lines.filter((s, i) => s || i === 1 || i === 5).join('\n'),
-    }
-  }
-  const mailDialog = mailing && byMail && row && (
+  const mailDialog = mailing && byMail && (
     <MailOrder
-      {...letter(byMail)}
+      support={byMail}
+      email={sent.email || data.email}
+      reference={sent.reference}
+      problem={trouble}
+      pending={pending}
+      send={() => void sendMail()}
       close={() => mail(false)}
       home={() => {
         mail(false)
-        // The entries stay for a second look. Payment comes last again.
+        // Unsent entries stay for a second look. Payment comes last again.
         edit({ step: 0 })
       }}
     />

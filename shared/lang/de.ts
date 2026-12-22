@@ -156,23 +156,22 @@ const de: Copy = {
   demo: 'Nur Vorschau – bitte Beispieldaten verwenden. Es wird keine Bestellung gesendet.',
   mail: {
     banner:
-      'Diese Website ist noch im Aufbau. Sie können hier noch nicht bezahlen, aber per E-Mail bestellen.',
+      'Diese Website ist noch im Aufbau. Sie können hier noch nicht bezahlen, uns aber Ihre Bestellung senden.',
     title: 'Online-Zahlung ist noch nicht möglich',
-    text: 'Diese Website ist noch im Aufbau, deshalb können Sie hier noch nicht bezahlen. Ihren Hoodie bekommen Sie trotzdem: Senden Sie uns Ihre Bestellung per E-Mail.',
+    text: 'Diese Website ist noch im Aufbau, deshalb können Sie hier noch nicht bezahlen. Ihren Hoodie bekommen Sie trotzdem: Senden Sie uns Ihre Angaben, den Rest klären wir per E-Mail.',
     next: 'Wir antworten mit dem Gesamtbetrag und den Zahlungsinformationen. Sobald Ihre Zahlung da ist, senden wir den Hoodie an Ihre Adresse.',
-    safe: 'Bitte schreiben Sie keine Karten- oder Bankdaten in die E-Mail.',
+    replyTo: 'Unsere Antwort geht an',
+    safe: 'Bitte senden Sie uns keine Karten- oder Bankdaten per E-Mail.',
     send: 'Meine Angaben senden',
     home: 'Zurück zur Startseite',
-    sent: 'Jetzt im E-Mail-Programm auf Senden drücken',
-    check:
-      'Ihr E-Mail-Programm sollte sich mit der fertigen Bestellung öffnen. Prüfen Sie sie und drücken Sie dort auf Senden. Erst dann erhalten wir Ihre Bestellung.',
-    fallback:
-      'Nichts geöffnet oder die E-Mail ist leer? Kopieren Sie Ihre Bestellung und senden Sie sie an',
-    copy: 'Bestellung kopieren',
-    copied: 'Kopiert',
-    hello: 'Hallo JAS, ich möchte diesen Hoodie bestellen.',
+    sent: 'Ihre Bestellung ist bei uns',
+    thanks:
+      'Vielen Dank! Wir senden Ihnen den Gesamtbetrag und die Zahlungsinformationen per E-Mail. Sie haben noch nichts bezahlt.',
+    spam: 'Keine E-Mail von uns? Sehen Sie im Spam-Ordner nach oder schreiben Sie an',
+    failed:
+      'Wir konnten nicht bestätigen, dass Ihre Bestellung gesendet wurde. Versuchen Sie es erneut oder schreiben Sie an',
     privacy:
-      'Ihre Eingaben bleiben in diesem Tab. Wenn Sie per E-Mail bestellen, sendet Ihr eigenes E-Mail-Programm sie an JAS. Die Website merkt sich nur die gewählte Sprache auf Ihrem Gerät.',
+      'Ihre Eingaben bleiben in diesem Tab, bis Sie auf Senden drücken. Dann schickt die Website sie per E-Mail an JAS und behält keine Kopie. Auf Ihrem Gerät merkt sie sich nur die gewählte Sprache.',
     terms:
       'JAS nennt Ihnen vor der Zahlung per E-Mail die Versandzeit und die Bedingungen für Rückgabe, Umtausch und Stornierung.',
   },
