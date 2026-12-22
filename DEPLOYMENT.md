@@ -4,7 +4,7 @@
 
 The intended Cloudflare zone is **jasculture.online**. Choose the canonical hostname (apex `jasculture.online` or `www.jasculture.online`) and redirect the other one to it. Confirm control of the zone and inventory its existing records before any change. The domain stays out of source files: it is supplied only through the production `PUBLIC_ORIGIN` setting (for example `https://jasculture.online`) and a Custom Domain on the production Worker. There is no hostname binding in this project.
 
-**Status, 2026-12-21:** the owner approved publishing the demo. `jas-storefront-production` serves it at the apex domain with `ORDER_MODE=demo`, no database, no cron job and `noindex`. No remote D1 database or outbound notification service was provisioned. The checked-in configuration sets demo mode everywhere, disables workers.dev and preview URLs, and has no automatic deploy job. To publish an approved update, build and pass the hostname on the command line:
+**Status, 2026-12-21:** the owner approved publishing the demo. `jas-storefront-production` serves it at the apex domain with `ORDER_MODE=demo`, no database, no cron job and `noindex`. The Worker redirects plain http to https, except on local addresses. No remote D1 database or outbound notification service was provisioned. The checked-in configuration sets demo mode everywhere, disables workers.dev and preview URLs, and has no automatic deploy job. To publish an approved update, build and pass the hostname on the command line:
 
 ```sh
 npm run check
