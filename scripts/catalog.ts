@@ -7,6 +7,7 @@ if (process.env.LIVE_CATALOG)
       process.env.LIVE_CATALOG,
       process.env.DESTINATIONS || '',
       process.env.SUPPORT_EMAIL || '',
+      process.env.PAYMENTS || '',
     ),
   )
 for (const store of stores) {

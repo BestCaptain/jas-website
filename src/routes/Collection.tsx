@@ -2,8 +2,9 @@ import { lazy, startTransition, Suspense, useEffect, useLayoutEffect, useRef, us
 import { preload } from 'react-dom'
 import { Mouse, Hand, SlidersHorizontal } from 'lucide-react'
 import { t } from '../../shared/copy'
-import { modelOf, type Angle, type Store } from '../../shared/catalog'
+import { colorName, modelOf, wordsOf, type Angle, type Store } from '../../shared/catalog'
 import { storyAt, LEAD } from '../../shared/collection.mjs'
+import { rtl } from '../language'
 import { Header, Footer, useMedia } from '../ui'
 import { Panel } from '../showroom/Panel'
 import { bars, pin, SIDE, type Quad } from '../showroom/label'
@@ -123,7 +124,8 @@ function Showroom({ store, setStore }: Props) {
     e.form = rest.current.w ? rest.current : null
     e.light = focus ? 1 : s.light + (0.82 - s.light) * inPack
     e.podium = clamp(settle * 1.6, 0, 1)
-    e.x = (wide ? 0.2 * settle : 0) * (1 - inPack)
+    // The text stands where reading starts, the hoodie on the other side.
+    e.x = (wide ? (rtl() ? -0.2 : 0.2) * settle : 0) * (1 - inPack)
     e.y = (wide ? 0.01 * settle : (focus ? -0.2 : -0.12) * settle) * (1 - inPack)
     e.spin = reduce ? 0 : 14 * settle
     if (focus) {
@@ -343,8 +345,8 @@ function Showroom({ store, setStore }: Props) {
   useEffect(() => {
     if (!hover) return
     function move(e: PointerEvent) {
-      // An open dialog sits above the stage. Leave focus as it is.
-      if (document.querySelector('dialog[open]')) return
+      // An open dialog or language menu sits above the stage. Leave focus as it is.
+      if (document.querySelector('dialog[open], .languages')) return
       pointer.current = { x: e.clientX, y: e.clientY }
       const b = bounds.current
       const d = Math.hypot(e.clientX - b.x, e.clientY - b.y) / b.r
@@ -473,6 +475,7 @@ function Showroom({ store, setStore }: Props) {
     pose.current()
   }
 
+  const named = wordsOf(p).name + ' · ' + colorName(c)
   const poster = c.posters[angle && angle !== 'logo' ? angle : 'front']
   return (
     <>
@@ -499,14 +502,9 @@ function Showroom({ store, setStore }: Props) {
       >
         <div className="scene" aria-hidden={failed}>
           {failed ? (
-            <img className="still" src={poster} alt={p.name + ' · ' + c.name} draggable="false" />
+            <img className="still" src={poster} alt={named} draggable="false" />
           ) : (
-            <canvas
-              ref={canvas}
-              role="img"
-              aria-label={p.name + ' · ' + c.name + '. ' + t.drag}
-              data-loaded={loaded}
-            />
+            <canvas ref={canvas} role="img" aria-label={named + '. ' + t.drag} data-loaded={loaded} />
           )}
           <div
             className="grab"
@@ -527,7 +525,7 @@ function Showroom({ store, setStore }: Props) {
           </div>
         </div>
         <div className="sr" aria-live="polite">
-          {hero ? t.tagline : t.story[active]?.title} · {p.name} · {c.name}
+          {hero ? t.tagline : t.story[active]?.title} · {named}
         </div>
         <main className="storyTrack" ref={track} id="hoodies" tabIndex={-1}>
           <div className="storyText" ref={texts}>
@@ -593,13 +591,7 @@ function Showroom({ store, setStore }: Props) {
               <p className="shipTo">{t.shipTo}</p>
               {near && (
                 <Suspense fallback={<p className="loading">{t.sending}</p>}>
-                  <Checkout
-                    store={store}
-                    p={p}
-                    colorId={c.id}
-                    setStore={setStore}
-                    pick={(id) => choose(p.id, id)}
-                  />
+                  <Checkout store={store} p={p} colorId={c.id} setStore={setStore} pick={choose} />
                 </Suspense>
               )}
             </div>

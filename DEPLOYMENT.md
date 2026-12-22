@@ -29,7 +29,10 @@ The owner must approve the production configuration and live order collection be
 ## Owner sign-off
 
 - Confirm the wordmarks, chest print, product names, descriptions, eight color samples, photos, real SKU inventory and size chart for each cut.
-- Confirm price and currency, destinations and postal rules, final shipping process, taxes, payment arrangement, refunds, exchanges and cancellations. This first release collects one request and takes no payment or stock reservation.
+- Measure one real garment of every size and fit, and replace the example numbers in `chartCm`. They were written from a typical size chart, not measured. The size finder uses the same numbers, so have a few people of known height and weight try the real garments and adjust `shared/sizing.ts` if it suggests the wrong size.
+- Have a native speaker read each translation, above all the policy and payment texts.
+- Decide which payment methods JAS can really collect, open the merchant accounts for them, and list only those in `PAYMENTS`. The site saves the customer’s choice; staff send the payment instructions. Collecting payment on the site itself needs a payment provider and a separate change. Russian is offered as a language, but Russia is not a destination, because the listed payment services do not work there.
+- Confirm price and currency (the demo shows USD 89 for men and USD 79 for women), destinations and postal rules, final shipping process, taxes, payment arrangement, refunds, exchanges and cancellations. This first release collects one request and takes no payment or stock reservation.
 - Replace the draft policy text and draft label in `shared/copy.ts` and `src/main.tsx`. Approve the support email, controller contact, retention schedule, deletion process, staff roles and incident contact. Keep the filled owner-input file private.
 - Choose a verified mail sender, alert recipient and provider. The included optional live adapter uses Resend. Replace it in `worker/services.ts` if a different provider is approved.
 - Verify production D1 backups and restore in an isolated environment. Agree on an interval to review failed alerts and pending orders. Test on physical mobile devices and desktop browsers before sign-off.
@@ -53,7 +56,8 @@ Keep nonsecret configuration in the specific environment. Use the Cloudflare sec
 | `ACCESS_ISSUER`, `ACCESS_AUD`, `STAFF_EMAILS` | Cloudflare Access team HTTPS issuer, application audience, and comma-separated approved staff emails. |
 | `MAIL_TOKEN`, `MAIL_FROM`, `ALERT_TO` | Secret Resend token, verified sender address and restricted staff inbox. |
 | `SUPPORT_EMAIL` | Owner-approved public support address. |
-| `DESTINATIONS` | Approved comma-separated uppercase country codes. The demo implements US, CA, GB, HK, JP, AE examples. Verify each independently. Extend and test `shared/validation.ts` for other destinations. |
+| `DESTINATIONS` | Approved comma-separated uppercase country codes. The demo offers all of `shared/validation.ts`, including CN. List only countries JAS ships to, and verify the rules for each. |
+| `PAYMENTS` | Approved comma-separated method ids from `shared/payments.ts`, for example `card,paypal,alipay,wechat`. Every destination needs at least one. |
 | `LIVE_CATALOG` | Separate compact JSON in the catalog shape. Strip supplier and cost information. Set demo flags false, approve each product, color and size, provide actual non-demo SKUs, positive minor-unit prices and all required measurements. Bump revision on every change. |
 
 Use an Access application covering both `/staff` and `/api/staff` including subpaths, with the same audience and an explicit allowlist. Require MFA through the identity provider. The Worker verifies the signed assertion, issuer, expiry, audience, staff allowlist and exact origin before granting access. Test anonymous requests, signed authorized requests and denied accounts. Restrict alternate hostnames, disable caching on HTML and APIs, and ensure production logs never collect form bodies, email, addresses or phone numbers. The production cron runs once per minute and does nothing in demo.

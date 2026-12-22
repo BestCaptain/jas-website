@@ -42,9 +42,9 @@ export async function submit(req: Request, db: D1Database, store: Store) {
   }
   const existing = await replay()
   if (existing) return existing
-  const result = validate(data, store.destinations)
+  const result = validate(data, store.destinations, store.payments)
   if (!result.success) return json({ code: 'validation', fields: fields(result.error) }, 422)
-  const { productId, colorId, size, revision, sku, contact: c, delivery: d } = data
+  const { productId, colorId, size, revision, sku, payment, language, contact: c, delivery: d } = data
   const product = store.products.find((p) => p.id === productId)
   const color = product?.colors.find((v) => v.id === colorId)
   const variant = color?.variants.find((v) => v.sku === sku && v.size === size)
@@ -62,8 +62,8 @@ export async function submit(req: Request, db: D1Database, store: Store) {
     await db.batch([
       db
         .prepare(
-          `INSERT INTO order_requests(id,reference,idempotency_key,request_fingerprint,product_id,product_name,sku,catalog_revision,color_id,color_name,color_hex,garment_size,item_minor,currency,full_name,email,phone,country_code,region,city,district,address_line_1,address_line_2,postal_code,instructions)
-  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+          `INSERT INTO order_requests(id,reference,idempotency_key,request_fingerprint,product_id,product_name,sku,catalog_revision,color_id,color_name,color_hex,garment_size,item_minor,currency,full_name,email,phone,country_code,region,city,district,address_line_1,address_line_2,postal_code,instructions,payment_method,language)
+  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         )
         .bind(
           id,
@@ -91,6 +91,8 @@ export async function submit(req: Request, db: D1Database, store: Store) {
           d.line2,
           d.postalCode,
           d.instructions,
+          payment,
+          language,
         ),
       db.prepare('INSERT INTO notification_jobs(request_id) VALUES(?)').bind(id),
       db

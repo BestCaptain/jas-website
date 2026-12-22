@@ -60,6 +60,10 @@
 /* Dark lettering once cardboard fills the screen. */
 .boxed > .header {
   color: #111;
+  --panel: #fbfaf6;
+  --bg: #fbfaf6;
+  --ink: #111;
+  --sub: #55554f;
 }
 .header .wordmark {
   transition: filter 0.3s;
@@ -105,7 +109,7 @@
 }
 .storyText {
   position: fixed;
-  left: var(--pad);
+  inset-inline-start: var(--pad);
   top: 50%;
   transform: translateY(-50%);
   width: min(36vw, 460px);
@@ -168,7 +172,7 @@
 .panel {
   position: fixed;
   z-index: 4;
-  left: var(--pad);
+  inset-inline-start: var(--pad);
   top: 50%;
   transform: translateY(-50%);
   width: min(400px, 36vw);
@@ -224,7 +228,7 @@
 .group .label b {
   color: var(--ink);
   font-weight: 600;
-  margin-left: 6px;
+  margin-inline-start: 6px;
 }
 .segment {
   display: flex;
@@ -326,6 +330,11 @@
   --wire: #cfcfc8;
   --tile: #ecebe4;
   --bg: #fbfaf6;
+  /* The label is printed the same way round in every language. */
+  direction: ltr;
+}
+[dir='rtl'] .labelBody {
+  direction: rtl;
 }
 .labelSide {
   margin-left: -4px;
@@ -380,7 +389,9 @@
   font-weight: 550;
 }
 .labelForm .chosen .price {
-  margin: 0 0 0 auto;
+  margin: 0;
+  margin-inline-start: auto;
+  white-space: nowrap;
   color: var(--sub);
   font-weight: 450;
 }
@@ -474,7 +485,7 @@
   }
   .labelForm .chosen {
     font-size: 0.9rem;
-    white-space: nowrap;
+    line-height: 1.35;
   }
   .labelForm .inputs {
     grid-template-columns: 1fr 1fr;
@@ -495,7 +506,7 @@
     top: auto;
     bottom: calc(max(3.5svh, 18px) + 64px);
     transform: none;
-    right: var(--pad);
+    inset-inline-end: var(--pad);
     width: auto;
   }
   .beat h2 {
@@ -516,8 +527,7 @@
     font-size: clamp(38px, 11vw, 64px);
   }
   .panel {
-    left: 8px;
-    right: 8px;
+    inset-inline: 8px;
     top: auto;
     bottom: 8px;
     width: auto;
@@ -560,14 +570,13 @@
   .storyText {
     bottom: 12px;
     width: min(44vw, 380px);
-    right: auto;
+    inset-inline-end: auto;
   }
   .beat p:not(.kicker) {
     display: none;
   }
   .panel {
-    left: 8px;
-    right: auto;
+    inset-inline: 8px auto;
     top: 8px;
     bottom: auto;
     width: min(380px, 48vw);
@@ -577,8 +586,7 @@
     font-size: 34px;
   }
   .approach {
-    left: auto;
-    right: 12px;
+    inset-inline: auto 12px;
     bottom: 12px;
     transform: none;
   }

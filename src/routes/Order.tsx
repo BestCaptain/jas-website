@@ -1,9 +1,30 @@
 import { useLayoutEffect, useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, Check, ArrowLeft, Ruler, ChevronDown } from 'lucide-react'
+import {
+  ArrowRight,
+  Check,
+  ArrowLeft,
+  Ruler,
+  CreditCard,
+  Landmark,
+  QrCode,
+  Smartphone,
+  Store as Counter,
+  Wallet,
+} from 'lucide-react'
 import { t } from '../../shared/copy'
-import { type Product, type Store, label, price } from '../../shared/catalog'
-import { validate, destination, fields, type FormData, type Payload } from '../../shared/validation'
-import { Header, Return, Footer, Notice, Guide, Modal, Poster, dark, two } from '../ui'
+import { type Product, type Store, colorName, label, price, wordsOf } from '../../shared/catalog'
+import { methodOf, paymentsFor, type Payment } from '../../shared/payments'
+import {
+  validate,
+  destination,
+  fields,
+  type FormData,
+  type Payload,
+  type Problem,
+} from '../../shared/validation'
+import { countryName, language } from '../language'
+import { SizeGuide } from '../SizeGuide'
+import { Header, Return, Footer, Notice, Modal, Poster, dark, go, two } from '../ui'
 import './forms.css'
 
 const empty: FormData = {
@@ -19,7 +40,14 @@ const empty: FormData = {
   postalCode: '',
   instructions: '',
 }
-const country = new Intl.DisplayNames('en', { type: 'region' })
+const icons: Partial<Record<Payment, typeof Wallet>> = {
+  card: CreditCard,
+  bank: Landmark,
+  wallet: Smartphone,
+  promptpay: QrCode,
+  konbini: Counter,
+}
+const payName = (id: Payment) => t.payNames[id] ?? methodOf(id).name
 const autocomplete = {
   fullName: 'name',
   email: 'email',
@@ -35,10 +63,12 @@ const autocomplete = {
 }
 type Props = { store: Store; slug: string; setStore: (s: Store) => void }
 // The showroom finale shows the same steps on the shipping label, with its own color.
-type Embed = { colorId: string; pick: (id: string) => void }
+type Embed = { colorId: string; pick: (productId: string, colorId: string) => void }
 type Draft = {
   url: string
   size: string
+  payment: Payment | ''
+  // 0 size, 1 delivery, 2 payment, 3 review, 4 receipt
   step: number
   data: FormData
   key: string
@@ -47,7 +77,17 @@ type Draft = {
   receipt: string
 }
 function blank(url: string): Draft {
-  return { url, size: '', step: 0, data: empty, key: '', uncertain: false, pending: false, receipt: '' }
+  return {
+    url,
+    size: '',
+    payment: '',
+    step: 0,
+    data: empty,
+    key: '',
+    uncertain: false,
+    pending: false,
+    receipt: '',
+  }
 }
 // One tab, in-memory only. Keep edits across a trip to the policy or Shop page.
 let draft = blank('')
@@ -68,12 +108,12 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
     if (draft.url !== url || draft.receipt) draft = blank(url)
     return draft
   })
-  const { size, step, data, pending, uncertain, receipt } = state
+  const { size, payment, step, data, pending, uncertain, receipt } = state
   const row = c?.variants.find((a) => a.size === size && a.available)
   const locked = pending || uncertain
-  const [errors, mark] = useState<Record<string, string>>({})
-  const [message, warn] = useState('')
-  const [modal, show] = useState<'guide' | 'colors' | null>(null)
+  const [errors, mark] = useState<Record<string, Problem | ''>>({})
+  const [message, warn] = useState<keyof typeof t.notices | ''>('')
+  const [guide, show] = useState(false)
   useEffect(() => {
     if (!locked) return
     const block = (e: BeforeUnloadEvent) => e.preventDefault()
@@ -111,6 +151,8 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
       form.current?.querySelector<HTMLElement>('[aria-invalid="true"]:not([disabled])')?.focus()
   }, [errors, step])
   const rule = destination(data.countryCode)
+  const methods = paymentsFor(data.countryCode, store.payments)
+  const words = wordsOf(p)
   function input(key: keyof FormData, optional = false) {
     const props = {
       id: key,
@@ -129,19 +171,22 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
     return (
       <div className={'field ' + key}>
         <label htmlFor={key}>
-          {(key === 'region' && t.regionLabels[data.countryCode]) ||
-            (key === 'postalCode' && t.postalLabels[data.countryCode]) ||
+          {(key === 'region' && rule?.term && t.firstLevel[rule.term]) ||
+            (key === 'postalCode' && data.countryCode === 'US' && t.zip) ||
             t.fields[key]}
           {optional && <span> ({t.optional})</span>}
         </label>
         {key === 'countryCode' ? (
           <select {...props}>
             <option value="">{t.chooseCountry}</option>
-            {store.destinations.map((code) => (
-              <option key={code} value={code}>
-                {country.of(code)}
-              </option>
-            ))}
+            {store.destinations
+              .map((code) => [code, countryName(code)])
+              .sort(([, a], [, b]) => a.localeCompare(b, t.locale))
+              .map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
           </select>
         ) : key === 'instructions' ? (
           <textarea {...props} rows={3} maxLength={300} />
@@ -149,10 +194,11 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
           <input
             {...props}
             type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'}
+            dir={key === 'email' || key === 'phone' ? 'ltr' : 'auto'}
             maxLength={key === 'phone' ? 40 : 254}
           />
         )}
-        {errors[key] && <small id={key + '-error'}>{errors[key]}</small>}
+        {errors[key] && <small id={key + '-error'}>{t.problems[errors[key]]}</small>}
       </div>
     )
   }
@@ -160,7 +206,7 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
     e.preventDefault()
     if (current.current.pending || current.current.receipt || !c) return
     if (!row) {
-      mark({ size: t.selectSize })
+      mark({ size: 'required' })
       return
     }
     if (step === 0) {
@@ -169,28 +215,35 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
       return
     }
     const { fullName, email, phone, ...delivery } = data
-    const request: Payload = {
+    const request: Omit<Payload, 'payment'> & { payment: string } = {
       productId: p.id,
       sku: row.sku,
       colorId: c.id,
       size,
       revision: store.revision,
       quantity: 1,
+      language: language(),
+      // Asked in the next step, so check the address with a method that works there.
+      payment: step === 1 ? (methods[0] ?? 'card') : payment,
       contact: { fullName, email, phone },
       delivery,
     }
-    const check = validate(request, store.destinations)
+    const check = validate(request, store.destinations, store.payments)
     if (!check.success) {
-      mark(fields(check.error))
-      update({ step: 1 })
+      const wrong = fields(check.error)
+      mark(wrong)
+      update({ step: Object.keys(wrong).every((k) => k === 'payment') ? 2 : 1 })
       return
     }
-    if (step === 1) {
-      edit({ step: 2 })
+    if (step < 3) {
+      // Another country may not offer the method picked before.
+      const keep = payment && methods.includes(payment) ? payment : ''
+      mark({})
+      edit({ step: step + 1, payment: keep })
       return
     }
     if (store.demo) {
-      update({ step: 3, data: empty, receipt: 'DEMO-' + crypto.randomUUID().slice(0, 8).toUpperCase() })
+      update({ step: 4, data: empty, receipt: 'DEMO-' + crypto.randomUUID().slice(0, 8).toUpperCase() })
       return
     }
     const key = state.key || crypto.randomUUID()
@@ -207,24 +260,25 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
         code?: string
         reference?: string
         status?: string
-        fields?: Record<string, string>
+        fields?: Record<string, Problem>
       }
       if (result.ok && answer.reference && answer.status === 'received') {
-        update({ step: 3, data: empty, receipt: answer.reference, uncertain: false, key: '' })
+        update({ step: 4, data: empty, receipt: answer.reference, uncertain: false, key: '' })
         return
       }
       if (result.status === 422) {
-        mark(answer.fields || {})
-        update({ step: 1, uncertain: false, key: '' })
-        warn(t.invalid)
+        const wrong = answer.fields || {}
+        mark(wrong)
+        update({ step: wrong.payment ? 2 : 1, uncertain: false, key: '' })
+        warn('invalid')
         return
       }
       if (result.status === 429) {
-        warn(t.rate)
+        warn('rate')
         return
       }
       if (answer.code === 'key_conflict') {
-        warn(t.keyConflict)
+        warn('keyConflict')
         update({ uncertain: true })
         return
       }
@@ -237,39 +291,86 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
         const valid = selected?.variants.some((a) => a.size === size && a.available)
         const changed = answer.code === 'catalog_changed' && valid
         setStore(fresh)
-        update({ size: valid ? size : '', uncertain: false, key: '', step: changed ? 2 : 0 })
-        warn(changed ? t.changed : t.conflict)
+        update({ size: valid ? size : '', uncertain: false, key: '', step: changed ? 3 : 0 })
+        warn(changed ? 'changed' : 'conflict')
         return
       }
       if (result.status === 403) {
-        warn(t.disabled)
+        warn('disabled')
         return
       }
       throw Error()
     } catch {
       update({ uncertain: true })
-      warn(t.unknown)
+      warn('unknown')
     } finally {
       update({ pending: false })
     }
   }
-  function pick(id: string) {
-    const swatch = p.colors.find((a) => a.id === id)!
+  /** Switch the hoodie, the color or both. The size stays if it is in stock there. */
+  function pick(next: Product, id: string) {
+    const swatch = next.colors.find((a) => a.id === id)!
     const keep = swatch.variants.some((v) => v.size === size && v.available) ? size : ''
+    mark({})
     if (embedded) {
-      embedded.pick(id)
+      embedded.pick(next.id, id)
       edit({ size: keep })
-      mark({})
-      show(null)
       return
     }
-    const url = location.pathname + '?color=' + id
+    const url = '/order/' + next.slug + '?color=' + id
+    edit({ url, size: keep })
+    if (next.id !== p.id) {
+      go(url, true)
+      return
+    }
     history.replaceState(history.state, '', url)
     select(id)
-    edit({ url, size: keep })
-    mark({})
-    show(null)
   }
+  const chooser = (
+    <>
+      <div className="fits" role="group" aria-label={t.fit}>
+        {store.products.map((x) => {
+          const same = x.colors.find((k) => k.id === colorId) ?? x.colors[0]
+          return (
+            <button
+              key={x.id}
+              type="button"
+              aria-pressed={x.id === p.id}
+              onClick={() => x.id !== p.id && pick(x, same.id)}
+            >
+              <img src={same.posters.front} alt="" width="58" height="58" draggable="false" />
+              <span>
+                <b>{x.fit === 'men' ? t.men : t.women}</b>
+                <small>{wordsOf(x).cut}</small>
+                <small dir="ltr">{price(same)}</small>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      {c && (
+        <div className="shades" role="group" aria-label={t.colors}>
+          <span className="pickLabel">
+            {t.color} <b>{colorName(c)}</b>
+          </span>
+          <div>
+            {p.colors.map((k) => (
+              <button
+                key={k.id}
+                type="button"
+                aria-label={colorName(k)}
+                title={colorName(k)}
+                aria-pressed={k.id === colorId}
+                onClick={() => pick(p, k.id)}
+              >
+                <i className="chip" style={{ background: k.hex }} />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  )
   const received = store.demo ? t.simulated : t.received
   const steps = (
     <>
@@ -281,7 +382,7 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
               aria-current={step === i ? 'step' : undefined}
               className={step >= i ? 'done' : ''}
             >
-              {i < step ? <Check /> : two(i + 1)} {s}
+              {i < step ? <Check /> : <span className="n">{two(i + 1)}</span>} <span>{s}</span>
             </li>
           ))}
         </ol>
@@ -291,21 +392,23 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
           ? received
           : step === 0
             ? c
-              ? t.chooseSize
+              ? t.chooseHoodie
               : t.pick
             : step === 1
               ? t.delivery
-              : t.review}
+              : step === 2
+                ? t.payment
+                : t.review}
       </h1>
       {message && (
         <p role="alert" className="warning">
-          {message}
+          {t.notices[message]}
         </p>
       )}
       {receipt ? (
         <div className="receipt">
           <div className="kicker">{t.reference}</div>
-          <h2>{receipt}</h2>
+          <h2 dir="ltr">{receipt}</h2>
           <p>{store.demo ? t.simulation : t.follow}</p>
           <a className="primary" href="/">
             {t.return}
@@ -316,18 +419,16 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
         <form ref={form} noValidate onSubmit={submit}>
           {step === 0 ? (
             <>
-              <div className="between">
-                <button type="button" className="inline" onClick={() => show('colors')}>
-                  {t.change}
-                  <ChevronDown />
-                </button>
-                <button type="button" className="inline" onClick={() => show('guide')}>
-                  <Ruler />
-                  {t.guide}
-                </button>
-              </div>
+              {chooser}
               {c ? (
                 <>
+                  <div className="sizeHead">
+                    <span className="pickLabel">{t.size}</span>
+                    <button type="button" className="inline" onClick={() => show(true)}>
+                      <Ruler />
+                      {t.guide}
+                    </button>
+                  </div>
                   <fieldset className="sizes">
                     <legend className="sr">{t.size}</legend>
                     {c.variants.map((v) => (
@@ -351,7 +452,7 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
                       </label>
                     ))}
                   </fieldset>
-                  {errors.size && <p role="alert">{errors.size}</p>}
+                  {errors.size && <p role="alert">{t.selectSize}</p>}
                   {c.variants.some((v) => v.available) ? (
                     <button className="primary">
                       {t.continue}
@@ -364,9 +465,9 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
               ) : (
                 <div className="named">
                   {p.colors.map((v) => (
-                    <button key={v.id} type="button" onClick={() => pick(v.id)}>
+                    <button key={v.id} type="button" onClick={() => pick(p, v.id)}>
                       <i className="chip" style={{ background: v.hex }} />
-                      {v.name}
+                      {colorName(v)}
                     </button>
                   ))}
                 </div>
@@ -390,12 +491,59 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
               <div className="between">
                 <button className="inline" type="button" onClick={() => edit({ step: 0 })}>
                   <ArrowLeft />
-                  {t.editSize}
+                  {t.editHoodie}
                 </button>
                 <a className="under" href="/privacy">
                   {t.privacy}
                 </a>
               </div>
+              <button className="primary">
+                {t.toPayment}
+                <ArrowRight />
+              </button>
+            </>
+          ) : step === 2 ? (
+            <>
+              <p className="payHint">{t.paymentHint}</p>
+              <fieldset className="pays">
+                <legend className="sr">{t.payment}</legend>
+                {methods.map((id) => {
+                  const Icon = icons[id] ?? Wallet
+                  const detail = t.payDetails[id] ?? methodOf(id).detail
+                  return (
+                    <label key={id}>
+                      <input
+                        name="payment"
+                        type="radio"
+                        value={id}
+                        checked={id === payment}
+                        aria-invalid={!!errors.payment}
+                        onChange={() => {
+                          edit({ payment: id })
+                          mark({})
+                        }}
+                      />
+                      <span>
+                        <Icon />
+                        <span>
+                          <b>{payName(id)}</b>
+                          {detail && <small>{detail}</small>}
+                        </span>
+                        <i />
+                      </span>
+                    </label>
+                  )
+                })}
+              </fieldset>
+              {errors.payment && (
+                <p role="alert">
+                  {payment && errors.payment === 'badPayment' ? t.problems.badPayment : t.selectPayment}
+                </p>
+              )}
+              <button className="inline" type="button" onClick={() => edit({ step: 1 })}>
+                <ArrowLeft />
+                {t.editDelivery}
+              </button>
               <button className="primary">
                 {t.review}
                 <ArrowRight />
@@ -411,11 +559,11 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
                   disabled={locked}
                   onClick={() => edit({ step: 0 })}
                 >
-                  {t.editSize}
+                  {t.editHoodie}
                 </button>
               </div>
               <div className="line">
-                {p.name} / {c?.name} / {size}
+                {words.name} / {c && colorName(c)} / {size}
                 <span>{t.quantity} 1</span>
               </div>
               <div className="line">
@@ -427,6 +575,18 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
                 <span>{t.tbc}</span>
               </div>
               <div className="between">
+                <h3>{t.payment}</h3>
+                <button
+                  className="under"
+                  disabled={locked}
+                  type="button"
+                  onClick={() => edit({ step: 2 })}
+                >
+                  {t.editPayment}
+                </button>
+              </div>
+              <p className="payWith">{payment && payName(payment)}</p>
+              <div className="between">
                 <h3>{t.delivery}</h3>
                 <button
                   className="under"
@@ -437,7 +597,7 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
                   {t.editDelivery}
                 </button>
               </div>
-              <p className="address">
+              <p className="address" dir="auto">
                 {[
                   data.fullName,
                   data.email,
@@ -445,13 +605,15 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
                   data.line1,
                   data.line2,
                   [data.district, data.city, data.region, data.postalCode].filter(Boolean).join(', '),
-                  country.of(data.countryCode),
+                  data.countryCode && countryName(data.countryCode),
                   data.instructions,
                 ]
                   .filter(Boolean)
                   .join('\n')}
               </p>
-              <p className="manual">{t.manual}</p>
+              <p className="manual">
+                {t.manual} {t.duties}
+              </p>
               <button className="primary" disabled={pending}>
                 {pending ? t.sending : uncertain ? t.retry : t.submit}
                 <ArrowRight />
@@ -462,25 +624,22 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
       )}
     </>
   )
-  const dialogs = modal && (
-    <>
-      {modal && (
-        <Modal title={t[modal]} close={() => show(null)}>
-          {modal === 'guide' ? (
-            <Guide product={p} />
-          ) : (
-            <div className="named">
-              {p.colors.map((v) => (
-                <button key={v.id} aria-pressed={v.id === colorId} onClick={() => pick(v.id)}>
-                  <i className="chip" style={{ background: v.hex }} />
-                  {v.name}
-                </button>
-              ))}
-            </div>
-          )}
-        </Modal>
-      )}
-    </>
+  const dialogs = guide && (
+    <Modal title={t.guide} close={() => show(false)} wide>
+      <SizeGuide
+        product={p}
+        size={size}
+        offered={c?.variants.filter((v) => v.available).map((v) => v.size)}
+        pick={
+          c &&
+          ((chosen) => {
+            edit({ size: chosen })
+            mark({})
+            show(false)
+          })
+        }
+      />
+    </Modal>
   )
   if (embedded)
     return (
@@ -489,7 +648,7 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
         {c && (
           <p className="chosen">
             <i className="chip" style={{ background: c.hex }} />
-            {p.name} · {c.name}
+            {words.name} · {colorName(c)}
             {row && ' / ' + size}
             <span className="price">{price(c, row?.size)}</span>
           </p>
@@ -515,11 +674,11 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
             )}
             <div>
               <div className="kicker">{label(p)}</div>
-              <h2>{p.name}</h2>
+              <h2>{words.name}</h2>
               {c && (
                 <p className="chosen">
                   <i className="chip" style={{ background: c.hex }} />
-                  {c.name}
+                  {colorName(c)}
                   {row && ' / ' + size}
                 </p>
               )}

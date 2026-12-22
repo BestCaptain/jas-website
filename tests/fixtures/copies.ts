@@ -1,0 +1,11 @@
+import { en, type Copy } from '../../shared/copy'
+import zh from '../../shared/lang/zh'
+import ja from '../../shared/lang/ja'
+import ko from '../../shared/lang/ko'
+import ru from '../../shared/lang/ru'
+import uz from '../../shared/lang/uz'
+import ar from '../../shared/lang/ar'
+import th from '../../shared/lang/th'
+import fr from '../../shared/lang/fr'
+import de from '../../shared/lang/de'
+export const copies: Record<string, Copy> = { en, zh, ja, ko, ru, uz, ar, th, fr, de }

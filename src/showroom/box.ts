@@ -103,7 +103,11 @@ function drawLabel(g: CanvasRenderingContext2D, w: number, h: number, logo?: HTM
     g.fillText(copy.priority.toUpperCase(), pad, pad + 98)
     code(pad, h - pad - 72, SIDE - pad * 2, 72)
     g.font = font(800, 16)
-    g.fillText(copy.shipTo.toUpperCase(), SIDE + pad, pad + 14)
+    // The form beside the barcode reads from the right in Arabic.
+    const right = document.documentElement.dir === 'rtl'
+    g.textAlign = right ? 'right' : 'left'
+    g.fillText(copy.shipTo.toUpperCase(), right ? w - pad : SIDE + pad, pad + 14)
+    g.textAlign = 'left'
     lines(SIDE + pad, pad + 74, w - pad, h - pad)
   } else {
     if (logo) g.drawImage(logo, pad, 16, 92, 36)
@@ -219,11 +223,14 @@ export function createParcel(changed: () => void) {
     labelMaterial.needsUpdate = true
     changed()
   }
-  Promise.all([
-    image('/assets/brand/JAS_black.svg'),
-    image('/assets/brand/JAS_white.svg'),
-    document.fonts?.load('700 16px Inter'),
-  ])
+  // The label's letters may need another part of the font.
+  const letters = () => document.fonts?.load('700 16px Inter', copy.priority + copy.shipTo)
+  const translate = () => {
+    const again = () => alive && print()
+    letters()?.then(again, again)
+  }
+  window.addEventListener('language', translate)
+  Promise.all([image('/assets/brand/JAS_black.svg'), image('/assets/brand/JAS_white.svg'), letters()])
     .then(([black, white]) => {
       if (!alive) return
       logo = black
@@ -285,6 +292,7 @@ export function createParcel(changed: () => void) {
     },
     dispose() {
       alive = false
+      window.removeEventListener('language', translate)
       labelMap?.dispose()
       textures.forEach((x) => x.dispose())
       mats.forEach((x) => x.dispose())

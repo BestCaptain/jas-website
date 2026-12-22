@@ -4,7 +4,13 @@ import { storyAt, LEAD, FINALE, HOLD } from '../shared/collection.mjs'
 import { bars, pin, type Quad } from '../src/showroom/label'
 import { validate } from '../shared/validation'
 import { price } from '../shared/catalog'
-import { sample, catalog } from '../worker/catalog'
+import { payments, paymentsFor } from '../shared/payments'
+import { regions, fields } from '../shared/validation'
+import { suggest } from '../shared/sizing'
+import { bodyOf, convert, nobody } from '../src/SizeFinder'
+import { choose, languages } from '../src/language'
+import { copies } from './fixtures/copies'
+import { sample, catalog, liveCatalog } from '../worker/catalog'
 import { handle } from '../worker'
 import { approved, fixture, request } from './fixtures/local'
 import demo from './fixtures/order.example.json' with { type: 'json' }
@@ -249,4 +255,131 @@ test('plain http and www move to the main https address with path and query, loc
     }
   for (const url of ['https://shop.example/', 'http://localhost:8787/', 'http://127.0.0.1:8787/'])
     assert.equal((await get(url)).status, 200, url)
+})
+
+test('every language has every text, garment and color, and no text is left in English', () => {
+  assert.deepEqual(Object.keys(copies).sort(), Object.keys(languages).sort())
+  const flat = (o: unknown, at = ''): [string, string][] =>
+    typeof o === 'string'
+      ? [[at, o]]
+      : Object.entries(o as object).flatMap(([k, v]) => flat(v, at + '.' + k))
+  const english = new Map(flat(copies.en))
+  // Words that are the same in some languages, and names.
+  const shared =
+    /locale|kicker|heroKicker|Logo|\.(cm|logo|details|collection|shop|optional|eu|home|language|scroll|item|progress\.\d|payDetails\.card|finder\.(ft|inch|kg|lb)|fields\.\w+|firstLevel\.\w+|quantity|size)$/
+  for (const [code, copy] of Object.entries(copies)) {
+    const words = new Map(flat(copy))
+    for (const [key, text] of words) assert.ok(text.trim(), code + key)
+    if (code === 'en') continue
+    for (const [key, text] of english) {
+      assert.ok(words.has(key), code + ' lacks ' + key)
+      if (!shared.test(key)) assert.notEqual(words.get(key), text, code + key)
+    }
+    assert.equal(copy.story.length, 4)
+    assert.equal(copy.progress.length, 4)
+    for (const p of sample.products) {
+      assert.ok(copy.products[p.slug], code + p.slug)
+      for (const c of p.colors) assert.ok(copy.colorNames[c.id], code + c.id)
+    }
+    // Node knows every country name, Chrome has none in Uzbek.
+    if (code === 'uz') assert.deepEqual(Object.keys(copy.countries).sort(), Object.keys(regions).sort())
+  }
+})
+test('the language comes from the saved choice, then the browser, then English', () => {
+  assert.equal(choose(null, ['zh-Hant-TW', 'en']), 'zh')
+  assert.equal(choose(null, ['es-ES', 'fr-CA', 'en']), 'fr')
+  assert.equal(choose(null, ['uz-Cyrl-UZ']), 'uz')
+  assert.equal(choose(null, ['es', 'pt-BR']), 'en')
+  assert.equal(choose(null, []), 'en')
+  assert.equal(choose('ko', ['de']), 'ko')
+  assert.equal(choose('toString', ['de']), 'de')
+})
+test('prices, sizes, destinations and payment methods fit together', () => {
+  const [men, women] = sample.products
+  for (const [p, amount] of [
+    [men, 8900],
+    [women, 7900],
+  ] as const)
+    for (const c of p.colors)
+      for (const v of c.variants) {
+        assert.equal(v.minorUnits, amount)
+        assert.equal(v.currency, 'USD')
+        const row = p.chartCm!.find((m) => m.size === v.size)!
+        // The garment is wider than the widest chest it is meant for.
+        assert.ok(row.width * 2 > row.chest[1], p.id + v.size)
+      }
+  assert.ok(sample.destinations.includes('CN') && sample.destinations.length > 40)
+  for (const code of sample.destinations) assert.ok(paymentsFor(code).includes('card'), code)
+  assert.deepEqual(paymentsFor('CN').slice(0, 2), ['alipay', 'wechat'])
+  assert.ok(!paymentsFor('UZ').includes('paypal') && paymentsFor('UZ').includes('payme'))
+  assert.ok(payments.every((id) => sample.destinations.some((c) => paymentsFor(c).includes(id))))
+  assert.deepEqual(paymentsFor('CN', ['card', 'promptpay']), ['card'])
+  const order = (delivery: object, payment = 'card') =>
+    validate({ ...demo, payment, delivery: { ...demo.delivery, ...delivery } }, sample.destinations)
+  const china = { countryCode: 'CN', region: '广东省', city: '深圳市', district: '南山区' }
+  assert.ok(order({ ...china, postalCode: '518000' }, 'wechat').success)
+  // Full-width and Arabic digits are read as plain ones.
+  assert.equal(order({ ...china, postalCode: '５１８０００' }).data?.delivery.postalCode, '518000')
+  assert.ok(order({ countryCode: 'SA', city: 'الرياض', postalCode: '١٢٢١١' }).success)
+  assert.deepEqual(fields(order({ ...china, postalCode: '51800' }).error!), { postalCode: 'badPost' })
+  assert.deepEqual(fields(order({ ...china, district: '', postalCode: '518000' }).error!), {
+    district: 'required',
+  })
+  for (const method of ['wechat', 'cash', 'toString', ''])
+    assert.deepEqual(fields(order({}, method).error!), { payment: 'badPayment' }, method)
+  const live = JSON.stringify(approved())
+  assert.deepEqual(liveCatalog(live, 'US, CN', 'a@example.com', 'card, alipay').payments, [
+    'card',
+    'alipay',
+  ])
+  assert.throws(() => liveCatalog(live, 'US,CN', 'a@example.com', 'alipay'), /No payment method/)
+  assert.throws(() => liveCatalog(live, 'US', 'a@example.com', ''), /Unsupported payment/)
+})
+
+test('height and weight lead to a size, never to a smaller one for a bigger body', () => {
+  const [men, women] = sample.products
+  const size = (p: typeof men, height: number, weight: number) =>
+    suggest(p.chartCm!, p.fit, height, weight)
+  for (const [p, height, weight, expected] of [
+    [men, 170, 60, 'S'],
+    [men, 175, 70, 'M'],
+    [men, 185, 92, 'L'],
+    [men, 185, 105, 'XL'],
+    [women, 160, 50, 'S'],
+    [women, 168, 68, 'M'],
+    [women, 168, 82, 'L'],
+    [women, 170, 98, 'XL'],
+    // A tall, slim person needs the length.
+    [men, 196, 72, 'XL'],
+  ] as const)
+    assert.equal(size(p, height, weight)?.size, expected, [p.id, height, weight].join(' '))
+  assert.equal(size(men, 180, 79)?.near, 'L')
+  assert.equal(size(men, 175, 70)?.near, null)
+  assert.equal(size(men, 175, 140)?.off, 'small')
+  assert.equal(size(women, 165, 42)?.off, 'large')
+  for (const [height, weight] of [
+    [0, 70],
+    [175, 0],
+    [17, 70],
+    [175, 700],
+    [NaN, 70],
+  ])
+    assert.equal(size(men, height, weight), null)
+  const order = ['S', 'M', 'L', 'XL']
+  for (const p of [men, women])
+    for (let height = 140; height <= 210; height += 5) {
+      let last = 0
+      for (let weight = 35; weight <= 180; weight += 1) {
+        const at = order.indexOf(size(p, height, weight)!.size)
+        assert.ok(at >= last)
+        last = at
+      }
+    }
+  // Meters, commas and other digits are understood, and units convert both ways.
+  assert.deepEqual(bodyOf({ ...nobody, cm: '1,75', kg: '٧٠' }, 'cm'), { height: 175, weight: 70 })
+  const imperial = convert({ ...nobody, cm: '183', kg: '80' }, 'inch')
+  assert.deepEqual([imperial.ft, imperial.inch, imperial.lb], ['6', '0', '176'])
+  const back = convert(imperial, 'cm')
+  assert.deepEqual([back.cm, back.kg], ['183', '80'])
+  assert.deepEqual(convert(nobody, 'inch'), nobody)
 })

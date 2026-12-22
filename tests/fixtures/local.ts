@@ -14,7 +14,14 @@ export function approved() {
   for (const p of store.products) {
     p.demo = false
     p.approved = true
-    p.chartCm = p.colors[0].variants.map((v) => ({ size: v.size, width: 1, length: 1 }))
+    p.chartCm = p.colors[0].variants.map((v) => ({
+      size: v.size,
+      width: 1,
+      length: 1,
+      sleeve: 1,
+      chest: [1, 2],
+      eu: '1',
+    }))
     for (const c of p.colors) {
       c.approved = true
       for (const v of c.variants) {
@@ -39,7 +46,7 @@ export async function fixture(origin = 'https://test.invalid') {
     }),
   )
   const db = (await mf.getD1Database('DB')) as unknown as D1Database
-  for (const file of ['0001_orders', '0002_management']) {
+  for (const file of ['0001_orders', '0002_management', '0003_payment']) {
     const sql = readFileSync('migrations/' + file + '.sql', 'utf8')
       .replace(/^--.*$/gm, '')
       .split(';')

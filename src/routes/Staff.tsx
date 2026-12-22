@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { t } from '../../shared/copy'
+import { staffCopy as t } from '../../shared/copy'
+import { isPayment, methodOf } from '../../shared/payments'
+import { languages } from '../language'
 import { statuses, money, changes, type Status } from '../../shared/catalog'
 import { Header, Notice, Modal } from '../ui'
 import './forms.css'
@@ -34,6 +36,8 @@ type Detail = Row & {
   address_line_2: string
   postal_code: string
   instructions: string
+  payment_method: string
+  language: string
   history: { changed_at: string; staff_id: string; new_status: string; shipping_minor: number | null }[]
 }
 const base = '/api/staff/requests'
@@ -101,9 +105,16 @@ function DetailView({ item: o, reload }: { item: Detail; reload: () => void }) {
       <p>
         {t.shipping} · {o.shipping_minor === null ? t.tbc : money(o.shipping_minor, o.currency)}
       </p>
+      <h3>{t.payment}</h3>
+      <p>
+        {isPayment(o.payment_method) ? methodOf(o.payment_method).name : '—'}. {t.paymentHint}
+      </p>
       <h3>{t.contact}</h3>
       <p>
         {o.full_name} · {o.email} · {o.phone}
+      </p>
+      <p>
+        {t.language} · {languages[o.language as keyof typeof languages] ?? o.language}
       </p>
       <h3>{t.address}</h3>
       <p>
@@ -216,7 +227,7 @@ export default function Staff() {
           )
         ) : (
           <>
-            <h1>{t.staff}</h1>
+            <h1>{t.title}</h1>
             <div className="filters">
               <label>
                 {t.status}

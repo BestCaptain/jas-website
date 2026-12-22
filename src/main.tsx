@@ -1,10 +1,11 @@
 import { createRoot } from 'react-dom/client'
 import { lazy, Suspense, useLayoutEffect, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
-import { t } from '../shared/copy'
+import { staffCopy, t } from '../shared/copy'
 import type { Store } from '../shared/catalog'
 import { Collection } from './routes/Collection'
 import { Header, Return, Notice, go } from './ui'
+import { preferred, speak } from './language'
 import './styles.css'
 const Order = lazy(() => import('./routes/Order'))
 const Staff = lazy(() => import('./routes/Staff'))
@@ -81,6 +82,13 @@ function Policy({ privacy }: { privacy: boolean }) {
 function App({ initial }: { initial: Store }) {
   const [store, setStore] = useState(initial)
   const [path, route] = useState(location.pathname)
+  // Every text is read while rendering, so one render from the top changes the language.
+  const [, render] = useState(0)
+  useLayoutEffect(() => {
+    const change = () => render((n) => n + 1)
+    window.addEventListener('language', change)
+    return () => window.removeEventListener('language', change)
+  }, [])
   useLayoutEffect(() => {
     const navigate = () => {
       window.scrollTo(0, 0)
@@ -102,7 +110,7 @@ function App({ initial }: { initial: Store }) {
             : path === '/delivery-returns'
               ? t.terms
               : path.startsWith('/staff')
-                ? t.staff
+                ? staffCopy.title
                 : t.error
   useLayoutEffect(() => {
     document.title = title + (path === '/' ? '' : ' — JAS')
@@ -129,9 +137,11 @@ function App({ initial }: { initial: Store }) {
 const root = createRoot(document.getElementById('root')!)
 // The showroom needs its code and first model anyway. Fetch them alongside the catalog.
 if (location.pathname === '/') void import('./showroom/engine').catch(() => {})
+// Staff pages are in English.
+const words = speak(location.pathname.startsWith('/staff') ? 'en' : preferred())
 async function start() {
   try {
-    const res = await fetch('/api/catalog')
+    const [res] = await Promise.all([fetch('/api/catalog'), words])
     if (!res.ok) throw Error()
     root.render(<App initial={await res.json()} />)
   } catch {

@@ -1,5 +1,5 @@
 {
-  "revision": "demo-002",
+  "revision": "demo-003",
   "demo": true,
   "chapters": [
     {
@@ -34,7 +34,40 @@
       "demo": true,
       "approved": false,
       "model": "/assets/models/male-hoodie-white.glb",
-      "chartCm": null,
+      "chartCm": [
+        {
+          "size": "S",
+          "width": 55,
+          "length": 69,
+          "sleeve": 85,
+          "chest": [86, 94],
+          "eu": "44–46"
+        },
+        {
+          "size": "M",
+          "width": 59,
+          "length": 71,
+          "sleeve": 87,
+          "chest": [94, 102],
+          "eu": "48–50"
+        },
+        {
+          "size": "L",
+          "width": 63,
+          "length": 73,
+          "sleeve": 89,
+          "chest": [102, 110],
+          "eu": "52–54"
+        },
+        {
+          "size": "XL",
+          "width": 67,
+          "length": 75,
+          "sleeve": 91,
+          "chest": [110, 118],
+          "eu": "56–58"
+        }
+      ],
       "colors": [
         {
           "id": "white",
@@ -53,32 +86,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-WHITE-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-WHITE-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-WHITE-XL",
               "size": "XL",
               "available": false,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             }
           ]
         },
@@ -99,32 +132,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-BLACK-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-BLACK-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-BLACK-XL",
               "size": "XL",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             }
           ]
         },
@@ -145,32 +178,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-OBSIDIAN-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-OBSIDIAN-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-OBSIDIAN-XL",
               "size": "XL",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             }
           ]
         },
@@ -191,32 +224,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-RED-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-RED-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-RED-XL",
               "size": "XL",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             }
           ]
         },
@@ -237,32 +270,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-GREY-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-GREY-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-GREY-XL",
               "size": "XL",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             }
           ]
         },
@@ -283,32 +316,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-PURPLE-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-PURPLE-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-M01-PURPLE-XL",
               "size": "XL",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 8900,
+              "currency": "USD"
             }
           ]
         }
@@ -324,7 +357,40 @@
       "demo": true,
       "approved": false,
       "model": "/assets/models/female-hoodie.glb",
-      "chartCm": null,
+      "chartCm": [
+        {
+          "size": "S",
+          "width": 50,
+          "length": 62,
+          "sleeve": 79,
+          "chest": [82, 90],
+          "eu": "36–38"
+        },
+        {
+          "size": "M",
+          "width": 54,
+          "length": 64,
+          "sleeve": 81,
+          "chest": [90, 98],
+          "eu": "40–42"
+        },
+        {
+          "size": "L",
+          "width": 58.5,
+          "length": 66,
+          "sleeve": 83,
+          "chest": [98, 107],
+          "eu": "44–46"
+        },
+        {
+          "size": "XL",
+          "width": 64,
+          "length": 68,
+          "sleeve": 85,
+          "chest": [107, 119],
+          "eu": "48–50"
+        }
+      ],
       "colors": [
         {
           "id": "white",
@@ -343,32 +409,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-WHITE-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-WHITE-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-WHITE-XL",
               "size": "XL",
               "available": false,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             }
           ]
         },
@@ -389,32 +455,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-BLACK-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-BLACK-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-BLACK-XL",
               "size": "XL",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             }
           ]
         },
@@ -435,32 +501,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-OBSIDIAN-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-OBSIDIAN-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-OBSIDIAN-XL",
               "size": "XL",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             }
           ]
         },
@@ -481,32 +547,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-RED-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-RED-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-RED-XL",
               "size": "XL",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             }
           ]
         },
@@ -527,32 +593,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-GREY-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-GREY-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-GREY-XL",
               "size": "XL",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             }
           ]
         },
@@ -573,32 +639,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-PINK-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-PINK-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-PINK-XL",
               "size": "XL",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             }
           ]
         },
@@ -619,32 +685,32 @@
               "size": "S",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-PURPLE-M",
               "size": "M",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-PURPLE-L",
               "size": "L",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             },
             {
               "sku": "DEMO-W01-PURPLE-XL",
               "size": "XL",
               "available": true,
               "approved": false,
-              "minorUnits": null,
-              "currency": null
+              "minorUnits": 7900,
+              "currency": "USD"
             }
           ]
         }

@@ -2,7 +2,7 @@
 
 The JAS showroom opens on one hoodie under a bright lamp. As the visitor scrolls, the hoodie settles onto a podium, the lamp dims, it turns slowly, and a four-part story plays beside it. Moving the cursor near the hoodie (or tapping it on a phone) stops the turn, zooms in, brightens the lamp and opens a panel. The panel switches between the men’s and women’s fit, changes color, shows the front, side, back or logo, and links to an order request.
 
-**This checkout runs in demo mode.** Use synthetic details only. The form validates in memory and displays a simulated receipt. The demo API refuses order writes. There are no payment fields, production credentials, real destinations, confirmed prices or stock promises.
+**This checkout runs in demo mode.** Use synthetic details only. The form validates in memory and displays a simulated receipt. The demo API refuses order writes. Customers choose how they would like to pay, but the site never asks for card or bank details and takes no payment. Prices, sizes, measurements, destinations and stock are examples until the owner confirms them.
 
 ## Run locally
 
@@ -40,14 +40,18 @@ npx wrangler deploy --env production --dry-run
 ```
 
 - `check` runs ESLint, TypeScript, the ported kit tests, the SQLite rollback test (`tests/schema.test.mjs`), the application and local D1 tests, asset validation and a production build. Each of `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` can run alone.
-- `migrate` applies both D1 migrations **locally**. Tests create independent disposable Miniflare databases. They never use this local database or production data.
+- `migrate` applies the D1 migrations **locally**. Tests create independent disposable Miniflare databases. They never use this local database or production data.
 - The browser suite starts or reuses a local Worker on port 8787. Stop a stale server before testing a different branch. It accepts `CHROMIUM_PATH` (on Windows, for example `$env:CHROMIUM_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe"`), uses system Chromium when available outside CI, or uses Playwright Chromium. For Linux CI install browser dependencies with `npx playwright install --with-deps chromium`.
 - Use `npm run browser -- --grep "isolated D1"` to exercise staff controls locally. The fixture in `tests/fixtures/local.ts` supplies a synthetic identity, test SKUs, in-memory mail and an isolated D1 binding inside the test process. The deployed entry point never imports that fixture. There is no staff test login or bypass in the website.
 - Browser captures go to the ignored `evidence/` folder. See [QA results](QA.md) and the [release guide](DEPLOYMENT.md).
 
 ## Architecture and media
 
-React, TypeScript and Vite provide the UI. A small History API router handles direct links and Back. The Three.js stage in `src/showroom/engine.ts` loads on demand: a spot lamp, rim and fill lights, a room environment, soft shadows and a podium. React writes the wanted pose (scale, offset, lamp, spin, yaw, logo close-up, podium) and the stage eases toward it every frame. The scroll story is the pure `storyAt` function in `shared/collection.mjs`. All customer-facing English strings are in `shared/copy.ts`; the story copy there is a draft for the owner.
+React, TypeScript and Vite provide the UI. A small History API router handles direct links and Back. The Three.js stage in `src/showroom/engine.ts` loads on demand: a spot lamp, rim and fill lights, a room environment, soft shadows and a podium. React writes the wanted pose (scale, offset, lamp, spin, yaw, logo close-up, podium) and the stage eases toward it every frame. The scroll story is the pure `storyAt` function in `shared/collection.mjs`. All customer text is in `shared/copy.ts` (English) and `shared/lang/` (Chinese, Japanese, Korean, Russian, Uzbek, Arabic, Thai, French, German); the story copy is a draft for the owner.
+
+- `src/language.ts` picks the language: the visitor’s earlier choice, else the first browser language the site has, else English. The globe in the menu changes it and the browser remembers the choice (`jas-language` in local storage). Each language is a separate download of about 4 KB. Arabic mirrors the page. Staff pages stay in English. To change a text, change it in every file; a test fails if a language lacks an entry.
+- `shared/payments.ts` lists the payment methods and the countries each one is for. `shared/validation.ts` lists the destinations with their postal code and address rules. The page and the Worker use the same rules. The method and the customer’s language are saved with the request for staff.
+- `src/SizeGuide.tsx` draws the size guide from `chartCm` in the catalog, in centimeters or inches. `src/SizeFinder.tsx` suggests a size from height and weight; the estimate is in `shared/sizing.ts`. Height and weight stay in the page and are never stored or sent.
 
 - Models come from the `JAS 3d hoodie` folder. After changing them there, run `node scripts/models.mjs "<path>/JAS 3d hoodie/web/models"`. It copies the optimized mesh and textures unchanged and gives each men’s color its own file (about 180 KB), so a visitor only downloads the colors they see. The women’s fit ships one file (1.5 MB, 1.3 MB with Brotli). The stage sets its fabric, trim and logo colors. The chest logo is its own print layer (`JAS_Logo`) in every model.
 - The men’s base model is “Casual Zipped Hoodie” by itsgreggg on Sketchfab, licensed CC BY 4.0. The site shows that credit under the story. The licence for the women’s Style3D source model is not recorded here; confirm it before launch.
@@ -59,7 +63,7 @@ React, TypeScript and Vite provide the UI. A small History API router handles di
 
 ## Add a garment
 
-1. Assign a unique product ID, URL slug, name, cut, description and a revision. Use the shape in `shared/catalog.demo.json` for development. Supply `chartCm` as rows with `size`, `width`, `length` in centimeters. Confirm how width and length are measured before publishing them.
+1. Assign a unique product ID, URL slug, name, cut, description and a revision. Use the shape in `shared/catalog.demo.json` for development. Supply `chartCm` as rows with `size`, `width`, `length`, `sleeve` (from the center back of the neck), `chest` (the wearer’s chest, from and to) and `eu`, in centimeters. Measure the real garment before publishing them. Add the product and any new color to `products` and `colorNames` in each file of `shared/lang/`; without that, the catalog’s English words are shown.
 2. Add a GLB under `public/assets/models/` with +Y up and +Z front. Set `fit` on the product, `model` on the product and optionally on each color, and add the chest-logo position for a new fit in `src/showroom/engine.ts`. A model recolored in the browser needs its colorway in the `fabrics` table there.
 3. Provide unique six-digit uppercase HEX values and color IDs, then run the poster script for three transparent posters per color. Assign a unique SKU to each size, availability, approval and integer minor-unit prices in one supported ISO currency per product. Add chapter references and bump the revision whenever a product, size or price changes.
 4. Update the catalog and visual fixture assertions for the new release. Check the first, middle, last and empty collection, direct links, color matching and order snapshots. Run the full suite. Archived order snapshots must remain readable after catalog changes.

@@ -94,3 +94,12 @@ Measured in desktop Chrome with a phone profile (390×844, processor slowed 4 ti
 - Before and after pictures were compared pixel by pixel for both fits at desktop and phone size (hero, story, five fold steps, box, tape, form). At most 0.02% of pixels differ clearly, or 0.15% where the hint button lost its background blur on phones.
 - The stylesheet drops the blur behind the hint button and panel on touch screens.
 - The security policy now allows WebAssembly (`wasm-unsafe-eval`) for the model decoder. Scripts still load from this site only.
+
+## Order form, size guide and languages (2026-12-22)
+
+- Prices: USD 89 for the men's zip-up, USD 79 for the women's pullover. Destinations: 47 countries and regions, including China. Payment is a new step between Delivery and Review, and the methods follow the destination.
+- Ten languages, checked at 1440×900 and 375×780 through the hero, story, panel, size guide, all form steps and the receipt. A script looked for cut-off text and pages wider than the screen, and the main screens were compared by eye. The translations have not been read by native speakers.
+- Unit tests cover missing or untranslated texts, the language choice, the price of every item, postal codes typed with full-width or Arabic digits, and payment methods that don't suit the country. The browser tests cover the language change in the middle of the form and the new step.
+- The size guide holds example measurements. They have to be replaced with measurements of the real garments.
+- The first form step now chooses the hoodie, color and size; a switch in the form also changes the 3D scene. The language list is a menu in the site's style that works with keyboard, touch and right-to-left pages.
+- The size finder estimates the chest from height and weight. Unit tests check typical bodies, both unit systems and that a heavier person never gets a smaller size. It has not been compared with people wearing the real garments.

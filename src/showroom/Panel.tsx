@@ -3,14 +3,17 @@ import { ArrowRight, Plus, Ruler, X } from 'lucide-react'
 import { t } from '../../shared/copy'
 import {
   angles,
+  colorName,
   label,
   price,
+  wordsOf,
   type Angle,
   type Product,
   type Store,
   type Swatch,
 } from '../../shared/catalog'
-import { Guide, Modal } from '../ui'
+import { SizeGuide } from '../SizeGuide'
+import { Modal } from '../ui'
 
 export function Panel({
   store,
@@ -35,6 +38,7 @@ export function Panel({
 }) {
   const [modal, show] = useState<null | 'details' | 'guide'>(null)
   const fits = store.products.filter((x) => x.fit === 'men' || x.fit === 'women')
+  const words = wordsOf(p)
   const available = c.variants.some((v) => v.available)
   return (
     <aside
@@ -50,9 +54,9 @@ export function Panel({
       <div className="panelHead">
         <div>
           <div className="kicker code">{label(p)}</div>
-          <h2>{p.name}</h2>
+          <h2>{words.name}</h2>
           <div className="sub">
-            {c.name} · {price(c)}
+            {colorName(c)} · {price(c)}
           </div>
         </div>
         <button className="circle" aria-label={t.close} onClick={close}>
@@ -76,14 +80,14 @@ export function Panel({
         </div>
         <div className="group" role="group" aria-label={t.colors}>
           <span className="label">
-            {t.color} <b>{c.name}</b>
+            {t.color} <b>{colorName(c)}</b>
           </span>
           <div className="swatches">
             {p.colors.map((k) => (
               <button
                 key={k.id}
-                aria-label={k.name}
-                title={k.name}
+                aria-label={colorName(k)}
+                title={colorName(k)}
                 aria-pressed={k.id === c.id}
                 onClick={() => choose(p.id, k.id)}
               >
@@ -124,20 +128,20 @@ export function Panel({
         )}
       </div>
       {modal && (
-        <Modal title={t[modal]} close={() => show(null)}>
+        <Modal title={t[modal]} close={() => show(null)} wide={modal === 'guide'}>
           {modal === 'details' ? (
             <>
               <div className="kicker">
-                {label(p)} / {p.name}
+                {label(p)} / {words.name}
               </div>
-              <h3>{p.cut}</h3>
-              <p>{p.description}</p>
+              <h3>{words.cut}</h3>
+              <p>{words.description}</p>
               <p>
-                {t.color} · {c.name}
+                {t.color} · {colorName(c)}
               </p>
             </>
           ) : (
-            <Guide product={p} />
+            <SizeGuide product={p} offered={c.variants.filter((v) => v.available).map((v) => v.size)} />
           )}
         </Modal>
       )}

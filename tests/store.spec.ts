@@ -3,6 +3,7 @@ import { fixture } from './fixtures/local'
 import { sample } from '../worker/catalog'
 import { LEAD, FINALE } from '../shared/collection.mjs'
 import { t } from '../shared/copy'
+import { copies } from './fixtures/copies'
 import { mkdirSync } from 'node:fs'
 mkdirSync('evidence', { recursive: true })
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
@@ -23,7 +24,7 @@ async function pack(p: Page, k: number) {
 }
 // The packing plays by itself, then the form on the label takes focus.
 const delivered = (p: Page) =>
-  expect(label(p).getByRole('heading', { name: 'Choose a size' })).toBeFocused({ timeout: 15000 })
+  expect(label(p).getByRole('heading', { name: 'Choose your hoodie' })).toBeFocused({ timeout: 15000 })
 async function layout(p: Page) {
   expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 }
@@ -50,6 +51,8 @@ async function fill(p: Page) {
   }))
     await p.locator('#' + key).fill(value)
   await p.locator('#countryCode').selectOption('HK')
+  await button(p, 'Continue to payment').click()
+  await p.getByRole('radio', { name: /Alipay/ }).check()
   await button(p, 'Review request').click()
   await expect(button(p, 'Submit order request')).toBeVisible()
 }
@@ -117,7 +120,7 @@ test('hero, scroll story, chapter changes, rewind and framing', async ({ page: p
   await pack(p, 1)
   await expect(label(p)).toHaveCSS('transform', 'none')
   await expect(label(p)).toHaveCSS('opacity', '1')
-  await expect(label(p).getByRole('heading', { name: 'Choose a size' })).toBeVisible()
+  await expect(label(p).getByRole('heading', { name: 'Choose your hoodie' })).toBeVisible()
   await expect(p.locator('.finaleText')).toHaveCSS('opacity', '0')
   await shot(p, 'checkout')
   // The footer pushes the scene up instead of covering the form.
@@ -187,7 +190,11 @@ test('approach focuses the hoodie; panel switches fit, color and view; leaving r
   await expect(p.getByRole('dialog')).toContainText('cinched drawcord waist')
   await p.keyboard.press('Escape')
   await button(p, 'Size guide').click()
-  await expect(p.getByRole('dialog')).toContainText('Measurements pending')
+  await expect(p.getByRole('dialog')).toContainText('How to measure')
+  await expect(p.getByRole('dialog').getByRole('row', { name: /Chest width/ })).toContainText('19.7')
+  await button(p, 'cm').click()
+  await expect(p.getByRole('dialog').getByRole('row', { name: /Chest width/ })).toContainText('58.5')
+  await shot(p, 'size-guide')
   await p.keyboard.press('Escape')
   // Walk away from the hoodie and the panel.
   await p.mouse.move(1400, 120, { steps: 4 })
@@ -233,7 +240,7 @@ test('Shop sketch, order from the panel, size rules, demo validation and receipt
   await p.getByRole('radio', { name: 'M', exact: true }).check()
   await button(p, 'Continue to delivery').click()
   await p.locator('#email').fill('invalid')
-  await button(p, 'Review request').click()
+  await button(p, 'Continue to payment').click()
   await expect(p.locator('#fullName')).toBeFocused()
   await expect(p.locator('#email-error')).toBeVisible()
   await fill(p)
@@ -241,12 +248,30 @@ test('Shop sketch, order from the panel, size rules, demo validation and receipt
   await expect(p.locator('.chosen')).toContainText('White / M')
   await button(p, 'Edit delivery').click()
   await expect(p.locator('#city')).toHaveValue('香港')
+  // Another country has other ways to pay, so the choice is asked again.
+  await p.locator('#countryCode').selectOption('SG')
+  await p.locator('#postalCode').fill('０１８９５６')
+  await button(p, 'Continue to payment').click()
+  await expect(p.getByRole('radio', { name: /Alipay/ })).toBeChecked()
+  await button(p, 'Edit delivery').click()
+  await p.locator('#countryCode').selectOption('KR')
+  await p.locator('#region').fill('서울')
+  await p.locator('#postalCode').fill('04524')
+  await button(p, 'Continue to payment').click()
+  await expect(p.getByRole('radio', { name: /Alipay/ })).toHaveCount(0)
+  await expect(p.locator('input:checked')).toHaveCount(0)
   await button(p, 'Review request').click()
+  await expect(p.getByRole('alert')).toHaveText(t.selectPayment)
+  await p.getByRole('radio', { name: /KakaoPay/ }).check()
+  await shot(p, 'payment')
+  await button(p, 'Review request').click()
+  await expect(p.locator('.payWith')).toHaveText('KakaoPay')
+  await expect(label(p)).toContainText('USD 89.00')
   await button(p, 'Submit order request').click()
   await expect(p.getByText('Demo complete')).toBeFocused()
   await expect(label(p)).toContainText('DEMO-')
   await p.reload()
-  await expect(label(p).getByText('Choose a size')).toBeVisible()
+  await expect(label(p).getByText('Choose your hoodie')).toBeVisible()
   expect(posts).toBe(0)
 })
 
@@ -317,10 +342,17 @@ test('mobile tap, sheet, size changes, invalid links, policies', async ({ browse
   await expect(label(p).locator('.chosen')).toContainText('Red')
   await layout(p)
   await shot(p, 'mobile-size')
-  await button(p, 'Change color').tap()
+  // The other hoodie and its colors, right in the form.
+  await p.getByRole('button', { name: /^Women/ }).tap()
+  await expect(label(p).locator('.chosen')).toContainText('Women’s Hoodie · Red')
+  await expect(label(p).locator('.chosen')).toContainText('USD 79.00')
+  await button(p, 'Pink').tap()
+  await p.getByRole('radio', { name: 'L', exact: true }).check()
+  // Pink is only made for women, so the men’s hoodie takes its first color. L is in stock there.
+  await p.getByRole('button', { name: /^Men/ }).tap()
+  await expect(label(p).locator('.chosen')).toContainText('Men’s Hoodie · White / L')
   await button(p, 'Grey').tap()
   await p.getByRole('radio', { name: 'XL' }).check()
-  await button(p, 'Change color').tap()
   await button(p, 'White').tap()
   await expect(p.locator('input:checked')).toHaveCount(0)
   await p.getByRole('radio', { name: 'M', exact: true }).check()
@@ -395,13 +427,18 @@ test('isolated D1 review, changed price, lost response, replay and staff history
     expect(posts).toBe(3)
     expect(keys[1]).toBe(keys[2])
     expect(keys[0]).not.toBe(keys[1])
-    const record = await f.db.prepare('SELECT sku,item_minor FROM order_requests').all()
-    expect(record.results).toEqual([{ sku: 'TEST-M01-BLACK-M', item_minor: 200 }])
+    const record = await f.db
+      .prepare('SELECT sku,item_minor,payment_method,language FROM order_requests')
+      .all()
+    expect(record.results).toEqual([
+      { sku: 'TEST-M01-BLACK-M', item_minor: 200, payment_method: 'alipay', language: 'en' },
+    ])
     await f.flush()
     expect(f.alerts).toHaveLength(1)
     await p.route('**/staff', async (r) => r.fulfill({ response: await p.request.get('/') }))
     await p.goto('/staff')
     await p.locator('a.row').click()
+    await expect(p.locator('.staff')).toContainText('Alipay')
     await button(p, 'Contacted').click()
     await button(p, 'Confirm change').click()
     await expect(button(p, 'Confirmed')).toBeVisible()
@@ -494,6 +531,99 @@ test('zero, one and four chapters, direct order and withdrawn size', async ({ pa
   } finally {
     await f.close()
   }
+})
+
+test('language follows the browser, can be changed, is remembered and falls back to English', async ({
+  browser,
+}) => {
+  const base = { baseURL: 'http://127.0.0.1:8787', viewport: { width: 1280, height: 800 } }
+  for (const [locale, code] of [
+    ['zh-TW', 'zh'],
+    ['uz-UZ', 'uz'],
+    ['ar-AE', 'ar'],
+    ['es-ES', 'en'],
+  ] as const) {
+    const context = await browser.newContext({ ...base, locale })
+    const p = await context.newPage()
+    await p.goto('/shop')
+    await expect(p.locator('.shop h1')).toHaveText(copies[code].soon)
+    await expect(p.locator('html')).toHaveAttribute('dir', code === 'ar' ? 'rtl' : 'ltr')
+    await context.close()
+  }
+  const context = await browser.newContext({ ...base, locale: 'de-DE' })
+  const p = await context.newPage()
+  const errors: string[] = []
+  p.on('pageerror', (e) => errors.push(e.message))
+  await p.goto('/order/mens-hoodie?color=red')
+  await p.getByRole('radio', { name: 'L', exact: true }).check()
+  // Switching the hoodie on its own page keeps the size and changes the address.
+  await p.getByRole('button', { name: new RegExp('^' + copies.de.women) }).click()
+  await expect(p).toHaveURL(/womens-hoodie\?color=red$/)
+  await expect(p.getByRole('radio', { name: 'L', exact: true })).toBeChecked()
+  await button(p, copies.de.colorNames.pink).click()
+  await expect(p).toHaveURL(/womens-hoodie\?color=pink$/)
+  await expect(p.locator('h1')).toHaveText(copies.de.chooseHoodie)
+  // The German tip names the next size twice.
+  await p.getByRole('button', { name: copies.de.guide }).click()
+  await p.locator('#finder-cm').fill('168')
+  await p.locator('#finder-kg').fill('73')
+  await expect(p.locator('.answer p')).toHaveText(copies.de.finder.near.replaceAll('{size}', 'L'))
+  await p.locator('#finder-cm').fill('')
+  await p.locator('#finder-kg').fill('')
+  await p.keyboard.press('Escape')
+  await expect(p.getByRole('dialog')).toHaveCount(0)
+  await p.getByRole('radio', { name: 'M', exact: true }).check()
+  await button(p, copies.de.continue).click()
+  await p.locator('#fullName').fill('Demo')
+  await p.locator('#phone').fill('123')
+  await button(p, copies.de.toPayment).click()
+  await expect(p.locator('#phone-error')).toHaveText(copies.de.problems.badPhone)
+  // Changing the language keeps the step, the entries and the marked errors.
+  await p.getByRole('button', { name: copies.de.language }).click()
+  await expect(p.getByRole('menuitemradio', { name: 'Deutsch' })).toBeFocused()
+  await p.getByRole('menuitemradio', { name: 'Русский' }).click()
+  await expect(p.getByRole('menu')).toHaveCount(0)
+  await expect(p.locator('h1')).toHaveText(copies.ru.delivery)
+  await expect(p.locator('#fullName')).toHaveValue('Demo')
+  await expect(p.locator('#phone-error')).toHaveText(copies.ru.problems.badPhone)
+  await expect(p.locator('.chosen')).toContainText('Розовый')
+  await expect(p.locator('.price')).toHaveText(/79,00\sUSD/)
+  await expect(p.locator('#countryCode')).toContainText('Китай')
+  await p.reload()
+  await expect(p.locator('h1')).toHaveText(copies.ru.chooseHoodie)
+  await expect(p.locator('html')).toHaveAttribute('lang', 'ru')
+  // Arrows move by row and column, Escape closes, a click elsewhere closes.
+  const globe = p.getByRole('button', { name: copies.ru.language })
+  await globe.press('Enter')
+  await expect(p.getByRole('menuitemradio', { name: 'Русский' })).toBeFocused()
+  await p.keyboard.press('ArrowUp')
+  await expect(p.getByRole('menuitemradio', { name: '日本語' })).toBeFocused()
+  await p.keyboard.press('Escape')
+  await expect(p.getByRole('menu')).toHaveCount(0)
+  await expect(globe).toBeFocused()
+  await globe.click()
+  await p.locator('h1').click()
+  await expect(p.getByRole('menu')).toHaveCount(0)
+  // The size finder, in kilograms typed with a comma, then in pounds.
+  await p.getByRole('button', { name: copies.ru.guide }).click()
+  const finder = p.locator('.finder')
+  await finder.locator('#finder-cm').fill('168')
+  await finder.locator('#finder-kg').fill('20')
+  await expect(finder.getByRole('alert')).toHaveCount(0)
+  await p.locator('.sheetHead h2').click()
+  await expect(finder.getByRole('alert')).toHaveText(copies.ru.finder.check)
+  await finder.locator('#finder-kg').fill('69,5')
+  await expect(finder.locator('strong')).toHaveText('M')
+  await expect(p.locator('.chart th.mine')).toHaveText('M')
+  await button(p, copies.ru.inch).click()
+  await expect(finder.locator('#finder-ft')).toHaveValue('5')
+  await expect(finder.locator('#finder-inch')).toHaveValue('6')
+  await expect(finder.locator('#finder-lb')).toHaveValue('153')
+  await finder.locator('.primary').click()
+  await expect(p.getByRole('dialog')).toHaveCount(0)
+  await expect(p.getByRole('radio', { name: 'M', exact: true })).toBeChecked()
+  expect(errors).toEqual([])
+  await context.close()
 })
 
 test('demo Worker contract, privacy headers and restricted staff', async ({ request: r }) => {

@@ -36,7 +36,7 @@ export async function queue(req: Request, db: D1Database, actor: string) {
   if (req.method === 'GET') {
     const row = await db
       .prepare(
-        `SELECT ${summary},j.last_error_code,o.version,o.sku,o.catalog_revision,o.quantity,o.item_minor,o.currency,o.shipping_minor,o.full_name,o.email,o.phone,o.country_code,o.region,o.city,o.district,o.address_line_1,o.address_line_2,o.postal_code,o.instructions ${tables} WHERE o.id=?`,
+        `SELECT ${summary},j.last_error_code,o.version,o.sku,o.catalog_revision,o.quantity,o.item_minor,o.currency,o.shipping_minor,o.full_name,o.email,o.phone,o.country_code,o.region,o.city,o.district,o.address_line_1,o.address_line_2,o.postal_code,o.instructions,o.payment_method,o.language ${tables} WHERE o.id=?`,
       )
       .bind(id)
       .first()

@@ -1,8 +1,9 @@
 import { useEffect, useState, useRef, type ReactNode } from 'react'
-import { ArrowLeft, ArrowUp, X } from 'lucide-react'
+import { ArrowLeft, ArrowUp, ChevronDown, Globe, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { t } from '../shared/copy'
-import { label, type Store, type Product, type Swatch, type View } from '../shared/catalog'
+import { colorName, type Store, type Swatch, type View } from '../shared/catalog'
+import { language, languages, speak, type Language } from './language'
 import { tint } from '../shared/collection.mjs'
 export const dark = (hex: string) => tint(hex).logoHex === '#18181A'
 export const two = (n: number) => String(n).padStart(2, '0')
@@ -19,6 +20,91 @@ export function useMedia(query: string) {
     return () => media.removeEventListener('change', update)
   }, [query])
   return match
+}
+/** The globe opens a menu of languages, each in its own words. */
+function LanguagePicker() {
+  const now = language()
+  const [open, show] = useState(false)
+  const root = useRef<HTMLDivElement>(null),
+    button = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    root.current?.querySelector<HTMLElement>('[aria-checked=true]')?.focus({ preventScroll: true })
+    const outside = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) show(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [open])
+  function close() {
+    show(false)
+    button.current?.focus({ preventScroll: true })
+  }
+  function keys(e: React.KeyboardEvent) {
+    if (!open) return
+    const items = [...root.current!.querySelectorAll<HTMLElement>('[role=menuitemradio]')],
+      at = items.indexOf(document.activeElement as HTMLElement),
+      side = document.documentElement.dir === 'rtl' ? -1 : 1
+    // Two columns: up and down move by a row, left and right by one.
+    const steps: Record<string, number> = {
+      ArrowDown: at + 2,
+      ArrowUp: at - 2,
+      ArrowRight: at + side,
+      ArrowLeft: at - side,
+      Home: 0,
+      End: items.length - 1,
+    }
+    if (e.key === 'Escape') close()
+    else if (e.key in steps) items[steps[e.key]]?.focus()
+    else return
+    e.preventDefault()
+    e.stopPropagation()
+  }
+  return (
+    <div
+      className="language"
+      ref={root}
+      onKeyDown={keys}
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) show(false)
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        className="globe"
+        aria-label={t.language + ': ' + languages[now]}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => show(!open)}
+      >
+        <Globe />
+        <span>{now.toUpperCase()}</span>
+        <ChevronDown />
+      </button>
+      {open && (
+        <div className="languages" role="menu" aria-label={t.language}>
+          <p aria-hidden="true">{t.language}</p>
+          {Object.entries(languages).map(([code, name]) => (
+            <button
+              key={code}
+              type="button"
+              role="menuitemradio"
+              aria-checked={code === now}
+              tabIndex={code === now ? 0 : -1}
+              lang={code}
+              onClick={() => {
+                void speak(code as Language, true)
+                close()
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 export function Header({ black = false, children }: { black?: boolean; children?: ReactNode }) {
   return (
@@ -38,6 +124,7 @@ export function Header({ black = false, children }: { black?: boolean; children?
           {t.shop}
         </a>
         {children}
+        <LanguagePicker />
       </nav>
     </header>
   )
@@ -115,40 +202,6 @@ export function Modal({
     document.body,
   )
 }
-export function Guide({ product: p }: { product: Product }) {
-  return (
-    <>
-      <div className="kicker">
-        {label(p)} / {p.name}
-      </div>
-      {p.chartCm?.length ? (
-        <>
-          <table>
-            <thead>
-              <tr>
-                <th>{t.size}</th>
-                <th>{t.width}</th>
-                <th>{t.length}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {p.chartCm.map((m) => (
-                <tr key={m.size}>
-                  <td>{m.size}</td>
-                  <td>{m.width}</td>
-                  <td>{m.length}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p>{t.measurement}</p>
-        </>
-      ) : (
-        <p>{t.pending}</p>
-      )}
-    </>
-  )
-}
 export function Poster({ c, view = 'front' }: { c: Swatch; view?: View }) {
   const [miss, setMiss] = useState('')
   const path = c.posters[view]
@@ -158,7 +211,7 @@ export function Poster({ c, view = 'front' }: { c: Swatch; view?: View }) {
     <img
       className="poster"
       draggable="false"
-      alt={c.name + ' · ' + t[view]}
+      alt={colorName(c) + ' · ' + t[view]}
       src={path}
       onError={() => setMiss(path)}
     />

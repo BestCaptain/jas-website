@@ -98,7 +98,12 @@ export function services(env: Env): Services {
   )
     throw Error('unconfigured')
   return {
-    store: liveCatalog(env.LIVE_CATALOG || '', env.DESTINATIONS || '', env.SUPPORT_EMAIL || ''),
+    store: liveCatalog(
+      env.LIVE_CATALOG || '',
+      env.DESTINATIONS || '',
+      env.SUPPORT_EMAIL || '',
+      env.PAYMENTS || '',
+    ),
     authorize,
     send,
   }

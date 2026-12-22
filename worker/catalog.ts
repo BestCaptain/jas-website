@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import demo from '../shared/catalog.demo.json' with { type: 'json' }
 import { regions, destination } from '../shared/validation'
+import { isPayment, payments, paymentsFor } from '../shared/payments'
 import type { Catalog, Store } from '../shared/catalog'
 const word = z.string().trim().min(1).max(80)
 const slug = word.regex(/^[a-z0-9-]+$/)
@@ -34,7 +35,16 @@ const product = z.object({
   demo: z.boolean(),
   model,
   chartCm: z
-    .array(z.object({ size: word, width: z.number().positive(), length: z.number().positive() }))
+    .array(
+      z.object({
+        size: word,
+        width: z.number().positive(),
+        length: z.number().positive(),
+        sleeve: z.number().positive(),
+        chest: z.tuple([z.number().positive(), z.number().positive()]),
+        eu: word,
+      }),
+    )
     .nullable(),
   colors: z.array(color).min(1),
 })
@@ -90,13 +100,24 @@ export function catalog(source: unknown, live = false): Catalog {
       throw Error('Unknown chapter')
   return data
 }
-export function liveCatalog(source: string, destinations: string, support: string): Store {
-  const allowed = destinations.split(',').map((code) => code.trim())
+export function liveCatalog(
+  source: string,
+  destinations: string,
+  support: string,
+  methods: string,
+): Store {
+  const list = (value: string) => value.split(',').map((code) => code.trim())
+  const allowed = list(destinations),
+    accepted = list(methods)
   if (!allowed.every(destination)) throw Error('Unsupported destination')
+  if (!accepted.every(isPayment)) throw Error('Unsupported payment method')
+  // Every customer needs at least one way to pay.
+  if (allowed.some((code) => !paymentsFor(code, accepted).length)) throw Error('No payment method')
   return {
     ...catalog(JSON.parse(source), true),
     destinations: allowed,
+    payments: accepted,
     support: z.email().parse(support),
   }
 }
-export const sample: Store = { ...catalog(demo), destinations: Object.keys(regions) }
+export const sample: Store = { ...catalog(demo), destinations: Object.keys(regions), payments }

@@ -12,6 +12,7 @@ export type Env = {
   MAIL_TOKEN?: string
   LIVE_CATALOG?: string
   DESTINATIONS?: string
+  PAYMENTS?: string
   SUPPORT_EMAIL?: string
   LAUNCH_APPROVED?: string
 }
