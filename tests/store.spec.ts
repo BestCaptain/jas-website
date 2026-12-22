@@ -12,7 +12,7 @@ const panel = (p: Page) => p.getByRole('complementary', { name: 'Hoodie options'
 const buy = (p: Page) => panel(p).locator('.buy')
 const label = (p: Page) => p.locator('#order .labelCard')
 const light = (p: Page) =>
-  p.locator('.scene').evaluate((e) => Number(getComputedStyle(e).getPropertyValue('--light')))
+  p.locator('.scene canvas').evaluate((e: HTMLElement) => Number(e.dataset.light ?? 0))
 // Pack progress 0 to 1 at the end of the story, for four chapters.
 async function pack(p: Page, k: number) {
   await p.evaluate(
@@ -511,5 +511,15 @@ test('demo Worker contract, privacy headers and restricted staff', async ({ requ
   }
   expect((await r.get('/api/missing')).status()).toBe(404)
   expect((await r.get('/missing')).status()).toBe(404)
-  expect((await r.get('/')).headers()['x-robots-tag']).toContain('noindex')
+  const home = await r.get('/')
+  expect(home.headers()['x-robots-tag']).toContain('noindex')
+  expect(home.headers()['cache-control']).toContain('no-store')
+  // Files named after their content are kept for good, other assets for a day.
+  const script = (await home.text()).match(/\/assets\/index-[^"]+\.js/)![0]
+  expect((await r.get(script)).headers()['cache-control']).toContain('immutable')
+  const model = await r.get('/assets/models/female-hoodie.glb')
+  expect(model.headers()['cache-control']).toBe('public, max-age=86400')
+  expect((await r.get('/assets/index-missing1.js')).headers()['cache-control'] ?? '').not.toContain(
+    'immutable',
+  )
 })

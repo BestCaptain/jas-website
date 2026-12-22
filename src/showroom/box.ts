@@ -53,10 +53,10 @@ function texture(c: HTMLCanvasElement) {
   return t
 }
 // Fine enough to stay crisp when the camera is right in front of the label.
-function kraft(shade: number) {
+function kraft() {
   const size = 1024
   const [c, g] = canvas(size, size)
-  g.fillStyle = `rgb(${150 * shade},${108 * shade},${69 * shade})`
+  g.fillStyle = 'rgb(150,108,69)'
   g.fillRect(0, 0, size, size)
   for (let x = 0; x < size; x += 16) {
     g.fillStyle = 'rgba(90,60,30,0.05)'
@@ -121,13 +121,16 @@ function image(src: string) {
   return img.decode().then(() => img)
 }
 
-export function createParcel() {
+/** `changed` runs when a late image alters the box, so the stage draws again. */
+export function createParcel(changed: () => void) {
   const { w, h, d, t } = BOX
   const root = new Group()
-  const outside = new MeshStandardMaterial({ map: kraft(1), roughness: 0.86, metalness: 0 })
-  const inside = new MeshStandardMaterial({ map: kraft(0.78), roughness: 0.92, metalness: 0 })
+  const card = kraft()
+  const outside = new MeshStandardMaterial({ map: card, roughness: 0.86, metalness: 0 })
+  // The same card in shade.
+  const inside = new MeshStandardMaterial({ map: card, color: 0xc7c7c7, roughness: 0.92, metalness: 0 })
   const mats: Material[] = [outside, inside]
-  const textures: Texture[] = [outside.map!, inside.map!]
+  const textures: Texture[] = [card]
   const part = (
     sx: number,
     sy: number,
@@ -214,6 +217,7 @@ export function createParcel() {
     labelMap?.dispose()
     labelMaterial.map = labelMap = texture(c)
     labelMaterial.needsUpdate = true
+    changed()
   }
   Promise.all([
     image('/assets/brand/JAS_black.svg'),
@@ -226,6 +230,7 @@ export function createParcel() {
       print()
       drawTape(tapeContext, white)
       tapeMap.needsUpdate = true
+      changed()
     })
     .catch(() => {})
 

@@ -78,3 +78,19 @@ The collection page was rebuilt around the men's and women's models from the `JA
 - Phone keyboards and address bars no longer move the story.
 - Fold cost measured in desktop Chrome: about 90 ms to prepare, 1.3 ms per frame. Not measured on a physical phone.
 - Form steps checked at 1440×900, 1280×680, 768×1024, 390×844 and 844×390.
+
+## Phone speed (2026-12-22)
+
+Measured in desktop Chrome with a phone profile (390×844, processor slowed 4 times, 9 Mbps, 150 ms). Not measured on a physical phone.
+
+| | Before | After |
+| --- | --- | --- |
+| Downloaded in total | 3258 KB | 1932 KB |
+| 3D hoodie on screen | 3.8 s | 2.5 to 2.7 s |
+| Longest freeze while starting | 1175 ms | 355 to 412 ms |
+| Processor time per frame: hero / story / fold / box / form | 6 / 14 / 18.2 / 10.1 / 6.4 ms | 2 / 7.7 / 7.9 / 10.1 / 2.5 ms (slowest of two runs) |
+| Longest freeze while scrolling / folding | 346 / 112 ms | 96 ms at most / none over 50 ms |
+
+- Before and after pictures were compared pixel by pixel for both fits at desktop and phone size (hero, story, five fold steps, box, tape, form). At most 0.02% of pixels differ clearly, or 0.15% where the hint button lost its background blur on phones.
+- The stylesheet drops the blur behind the hint button and panel on touch screens.
+- The security policy now allows WebAssembly (`wasm-unsafe-eval`) for the model decoder. Scripts still load from this site only.

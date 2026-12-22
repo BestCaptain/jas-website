@@ -234,18 +234,19 @@ test('the order form pins to the four corners of the label', () => {
   assert.equal(pin(0, 640, quad), null)
   assert.ok(bars(175).every(([x, w]) => x + w <= 175))
 })
-test('plain http moves to https with path and query, local addresses stay', async () => {
+test('plain http and www move to the main https address with path and query, local addresses stay', async () => {
   const env = {
     ORDER_MODE: 'demo',
     ASSETS: { fetch: async () => new Response('page') },
   } as unknown as Parameters<typeof handle>[1]
   const get = (url: string, method = 'GET') =>
     handle(new Request(url, { method }), env, {} as ExecutionContext)
-  for (const method of ['GET', 'POST']) {
-    const res = await get('http://shop.example/order/mens-hoodie?color=red', method)
-    assert.equal(res.status, 308)
-    assert.equal(res.headers.get('Location'), 'https://shop.example/order/mens-hoodie?color=red')
-  }
+  for (const origin of ['http://shop.example', 'http://www.shop.example', 'https://www.shop.example'])
+    for (const method of ['GET', 'POST']) {
+      const res = await get(origin + '/order/mens-hoodie?color=red', method)
+      assert.equal(res.status, 308)
+      assert.equal(res.headers.get('Location'), 'https://shop.example/order/mens-hoodie?color=red')
+    }
   for (const url of ['https://shop.example/', 'http://localhost:8787/', 'http://127.0.0.1:8787/'])
     assert.equal((await get(url)).status, 200, url)
 })

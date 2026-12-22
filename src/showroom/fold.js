@@ -1,7 +1,8 @@
-// Folding animation for the JAS hoodies.
-// Every frame bends the garment's vertices: lie face-down -> sleeves in -> bottom up -> flip logo-up.
-// createFoldRig(model, fit).update(t) poses it at t = 0 (standing) .. 1 (folded).
-import * as THREE from 'three';
+// Folding animation for the JAS hoodies, from web/fold.js in the "JAS 3d hoodie" folder.
+// Lie face-down -> sleeves in -> bottom up -> flip logo-up.
+// This half measures the garment once and works out the creases. It runs in a worker and
+// needs no 3D library. foldrig.ts bends the fabric on the graphics card: its shader
+// repeats pose() and bend() below, so change both together.
 
 // Metres, in viewer space (hem/cuffs at y = 0, centred on x and z, front = +z).
 const SPEC = {
@@ -11,21 +12,25 @@ const SPEC = {
 const GAP = 0.0015; // air between stacked layers
 
 // Timeline (fractions of the whole animation).
-const T = {
+export const T = {
   zip: [0, 0.12], arms: [0.03, 0.2], turn: [0, 0.2], lie: [0.05, 0.25], flatten: [0.07, 0.27],
   folds: [[0.28, 0.43], [0.36, 0.51], [0.51, 0.65], [0.64, 0.79]],
   flip: [0.8, 0.96],
 };
 
 const clamp01 = x => Math.min(1, Math.max(0, x));
-const smooth = x => { x = clamp01(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+export const smooth = x => { x = clamp01(x); return x * x * x * (x * (x * 6 - 15) + 10); };
 export const phase = (t, [a, b]) => smooth((t - a) / (b - a));
 const step = (a, b, x) => { x = clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
-// The GLBs store their attributes interleaved; copy one out into a tight array.
-function plain(attr) {
-  const n = attr.itemSize, out = new Float32Array(attr.count * n);
-  for (let i = 0; i < attr.count; i++) for (let k = 0; k < n; k++) out[i * n + k] = attr.getComponent(i, k);
+// Unpack any glTF attribute to floats. The web models store compact integers.
+const FULL = { Int8Array: 127, Uint8Array: 255, Int16Array: 32767, Uint16Array: 65535 };
+function plain({ array, stride, offset, size, count, normalized }) {
+  const out = new Float32Array(count * size), k = normalized ? 1 / FULL[array.constructor.name] : 1;
+  for (let i = 0; i < count; i++) for (let j = 0; j < size; j++) {
+    const v = array[i * stride + offset + j] * k;
+    out[i * size + j] = normalized ? Math.max(-1, v) : v;
+  }
   return out;
 }
 
@@ -71,36 +76,41 @@ function bend(P, N, count, fold, p) {
   }
 }
 
-export function createFoldRig(model, fit) {
-  const spec = SPEC[fit];
-  model.updateWorldMatrix(true, true);
-  const inv = model.matrixWorld.clone().invert();
-  const group = new THREE.Group(), parts = [];
-  let total = 0;
+const LOWS = 240;
+/** Turn and lie-down angles at time t, in radians. */
+export function attitude(t) {
+  const flip = phase(t, T.flip);
+  return { flip, turn: Math.PI * (phase(t, T.turn) + flip), lie: Math.PI / 2 * phase(t, T.lie) };
+}
 
-  model.traverse(o => {
-    if (!o.isMesh) return;
-    const g = o.geometry.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld));
-    let d = { pos: plain(g.attributes.position), nor: plain(g.attributes.normal), uv: plain(g.attributes.uv), idx: g.index.array };
+/**
+ * Measure a garment for folding. Each part has its attributes, index, a matrix to stage
+ * space, and whether it is the logo print. Returns plain arrays for foldrig.ts.
+ */
+export function prepareFold(meshes, fit) {
+  const spec = SPEC[fit], parts = [];
+  let total = 0;
+  for (const m of meshes) {
+    const pos = plain(m.position), nor = plain(m.normal), e = m.matrix, q = m.normalMatrix;
+    for (let i = 0; i < pos.length; i += 3) {
+      const [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]], [a, b, c] = [nor[i], nor[i + 1], nor[i + 2]];
+      for (let k = 0; k < 3; k++) {
+        pos[i + k] = e[k] * x + e[4 + k] * y + e[8 + k] * z + e[12 + k];
+        nor[i + k] = q[k] * a + q[3 + k] * b + q[6 + k] * c;
+      }
+      const l = Math.hypot(nor[i], nor[i + 1], nor[i + 2]) || 1;
+      for (let k = 0; k < 3; k++) nor[i + k] /= l;
+    }
+    let d = { pos, nor, uv: plain(m.uv), idx: m.index };
     for (let k = 0; k < spec.tessellate; k++) d = tessellate(d);
-    parts.push({ ...d, start: total, count: d.pos.length / 3, logo: o.material.name === 'JAS_Logo' });
+    parts.push({ ...d, start: total, count: d.pos.length / 3, logo: m.logo });
     total += d.pos.length / 3;
-  });
+  }
 
   const P0 = new Float32Array(total * 3), N0 = new Float32Array(total * 3), UV = new Float32Array(total * 2);
   const P = new Float32Array(total * 3), N = new Float32Array(total * 3);
   for (const part of parts) {
     P0.set(part.pos, part.start * 3); N0.set(part.nor, part.start * 3); UV.set(part.uv, part.start * 2);
-    const g = new THREE.BufferGeometry();
-    const slice = (arr, n) => arr.subarray(part.start * n, (part.start + part.count) * n);
-    g.setAttribute('position', new THREE.BufferAttribute(slice(P, 3), 3).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute('normal', new THREE.BufferAttribute(slice(N, 3), 3).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute('uv', new THREE.BufferAttribute(slice(UV, 2), 2));
-    g.setIndex(new THREE.BufferAttribute(new Uint32Array(part.idx), 1));
-    part.mesh = new THREE.Mesh(g);
-    part.mesh.castShadow = !part.logo; part.mesh.receiveShadow = true;
-    part.mesh.frustumCulled = false;
-    group.add(part.mesh);
   }
 
   // Men's model only: how far each vertex moves to close the zip, and how much it follows the arm.
@@ -194,30 +204,33 @@ export function createFoldRig(model, fit) {
     done.push(1);
   }
   pose(1, 1, 1, done);
-  const end = new THREE.Box3().setFromArray(P), startY = new THREE.Box3().setFromArray(P0).getCenter(new THREE.Vector3()).y;
-  const endC = end.getCenter(new THREE.Vector3());
+  const middle = (A, k) => {
+    let lo = Infinity, hi = -Infinity;
+    for (let i = k; i < A.length; i += 3) { lo = Math.min(lo, A[i]); hi = Math.max(hi, A[i]); }
+    return (lo + hi) / 2;
+  };
+  const endY = middle(P, 1), endZ = middle(P, 2), startY = middle(P0, 1);
 
-  const rot = new THREE.Matrix4(), rx = new THREE.Matrix4(), pivot = new THREE.Vector3();
-  function update(t) {
+  // How far the lowest point hangs below the pivot, so the garment can rest on the podium.
+  const low = new Float32Array(LOWS + 1);
+  for (let j = 0; j <= LOWS; j++) {
+    const t = j / LOWS;
     pose(phase(t, T.zip), phase(t, T.arms), phase(t, T.flatten), T.folds.map(r => phase(t, r)));
-    for (const { mesh } of parts) { mesh.geometry.attributes.position.needsUpdate = true; mesh.geometry.attributes.normal.needsUpdate = true; }
-
-    // Turn away, lie down head-first away from the camera, and at the end roll over so the logo faces up.
-    const flip = phase(t, T.flip), turn = phase(t, T.turn) + flip, lie = phase(t, T.lie);
-    rot.makeRotationY(Math.PI * turn).premultiply(rx.makeRotationX(-Math.PI / 2 * lie));
-    group.quaternion.setFromRotationMatrix(rot);
-    const k = phase(t, [T.folds[2][0], T.folds[3][1]]);
-    pivot.set(0, startY + (endC.y - startY) * k, endC.z * k).applyQuaternion(group.quaternion);
-    const e = rot.elements; let low = Infinity;
-    for (let i = 0; i < total * 3; i += 3) { const y = e[1] * P[i] + e[5] * P[i + 1] + e[9] * P[i + 2]; if (y < low) low = y; }
-    group.position.set(-pivot.x, -low + 0.002 * lie + 0.07 * Math.sin(Math.PI * flip), -pivot.z);
+    const { turn, lie } = attitude(t), c = Math.cos(lie), s = Math.sin(lie), ct = Math.cos(turn), st = Math.sin(turn);
+    let min = Infinity;
+    for (let i = 0; i < total * 3; i += 3) min = Math.min(min, c * P[i + 1] + s * (ct * P[i + 2] - st * P[i]));
+    low[j] = min;
   }
 
-  function setMaterials(m) {
-    const mats = []; m.traverse(o => { if (o.isMesh) mats.push(o.material); });
-    parts.forEach((p, i) => { p.mesh.material = mats[i]; });
+  let extra = null;
+  if (spec.prep) {
+    extra = new Float32Array(total * 4);
+    for (let i = 0; i < total; i++) extra.set([zipShift[i], widen[i], armW[i], facing[i]], i * 4);
   }
-  setMaterials(model);
-  update(0);
-  return { group, update, setMaterials, foldedSize: end.getSize(new THREE.Vector3()) };
+  return {
+    position: P0, normal: N0, uv: UV, extra, low, startY, endY, endZ,
+    creases: folds.map(f => [f.line, f.c, f.z0, f.dir]),
+    press: [spec.flat, spec.relief],
+    parts: parts.map(p => ({ start: p.start, count: p.count, logo: p.logo, index: new Uint32Array(p.idx) })),
+  };
 }

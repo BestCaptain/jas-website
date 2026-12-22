@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, startTransition, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { preload } from 'react-dom'
 import { Mouse, Hand, SlidersHorizontal } from 'lucide-react'
 import { t } from '../../shared/copy'
 import { modelOf, type Angle, type Store } from '../../shared/catalog'
@@ -58,7 +59,6 @@ function Showroom({ store, setStore }: Props) {
   const wide = useMedia('(min-width: 901px), (orientation: landscape) and (max-height: 560px)')
 
   const canvas = useRef<HTMLCanvasElement>(null),
-    scene = useRef<HTMLDivElement>(null),
     grab = useRef<HTMLDivElement>(null),
     texts = useRef<HTMLDivElement>(null),
     heroText = useRef<HTMLDivElement>(null),
@@ -66,6 +66,9 @@ function Showroom({ store, setStore }: Props) {
     track = useRef<HTMLElement>(null),
     stage = useRef<HTMLDivElement>(null),
     card = useRef<HTMLDivElement>(null),
+    // Where the order form rests. Measured on size changes, not on every frame.
+    rest = useRef({ x: 0, y: 0, w: 0, h: 0 }),
+    placed = useRef(''),
     // The viewport the story is laid out for. See size().
     view = useRef({ w: innerWidth, h: innerHeight }),
     playing = useRef(0),
@@ -96,6 +99,8 @@ function Showroom({ store, setStore }: Props) {
   const current = choice ?? { productId: chapter.productId, colorId: chapter.colorId }
   const p = store.products.find((x) => x.id === current.productId)!
   const c = p.colors.find((x) => x.id === current.colorId)!
+  // Download the first model while the 3D code is still starting.
+  useState(() => preload(modelOf(p, c), { as: 'fetch', crossOrigin: 'anonymous' }))
 
   // Pose the hoodie from scroll, focus and pointer. Runs on every input.
   const pose = useRef(() => {})
@@ -115,8 +120,7 @@ function Showroom({ store, setStore }: Props) {
       inPack = clamp(pk / 0.15, 0, 1)
     e.pack = pk
     e.halo = s.hero
-    const box = card.current
-    e.form = box && { x: box.offsetLeft, y: box.offsetTop, w: box.offsetWidth, h: box.offsetHeight }
+    e.form = rest.current.w ? rest.current : null
     e.light = focus ? 1 : s.light + (0.82 - s.light) * inPack
     e.podium = clamp(settle * 1.6, 0, 1)
     e.x = (wide ? 0.2 * settle : 0) * (1 - inPack)
@@ -144,10 +148,15 @@ function Showroom({ store, setStore }: Props) {
     if (!el) return
     const o = clamp((pack - 0.89) / 0.06, 0, 1),
       flat = pack > 0.985 || !quad
+    // Nothing to do while the form stays hidden or has come to rest.
+    const state = o < 0.01 ? 'hidden' : flat ? 'flat' + o + (pack < 0.96) : ''
+    if (state && state === placed.current) return
+    placed.current = state
+    const { x, y, w, h } = rest.current
     el.style.opacity = String(o)
     el.style.visibility = o < 0.01 ? 'hidden' : 'visible'
-    const at = quad?.map((v, i) => v - (i % 2 ? el.offsetTop : el.offsetLeft)) as Quad | undefined
-    el.style.transform = (!flat && at && pin(el.offsetWidth, el.offsetHeight, at)) || 'none'
+    const at = quad?.map((v, i) => v - (i % 2 ? y : x)) as Quad | undefined
+    el.style.transform = (!flat && at && pin(w, h, at)) || 'none'
     el.inert = pack < 0.96
   }
 
@@ -170,6 +179,7 @@ function Showroom({ store, setStore }: Props) {
     let raf = 0,
       timer = 0,
       savedAt = 0,
+      lifted = 0,
       lastY = scrollY
     function update() {
       const s = storyAt(scrollY, view.current.h, n)!
@@ -196,7 +206,8 @@ function Showroom({ store, setStore }: Props) {
       }
       // The footer pushes the finished scene up instead of covering it.
       const lift = Math.max(0, scrollY - (s.end - view.current.h))
-      stage.current?.style.setProperty('--lift', -lift + 'px')
+      if (lift !== lifted) stage.current?.style.setProperty('--lift', -lift + 'px')
+      lifted = lift
       if (!engine.current) place(s.pack, null)
       const dy = Math.abs(scrollY - lastY)
       lastY = scrollY
@@ -205,11 +216,12 @@ function Showroom({ store, setStore }: Props) {
       setHero(s.hero > 0.5)
       setPacking(s.pack > 0)
       setBoxed(s.pack > 0.955)
-      if (s.pack > 0.15) setNear(true)
+      // Build the hidden form before the packing starts, when nobody waits for it.
+      if (s.active === n - 1 || s.pack > 0) startTransition(() => setNear(true))
       pose.current()
-      // Save at most every 250 ms, and once more when scrolling stops.
+      // Save at most every second (Safari limits this), and once more when scrolling stops.
       clearTimeout(timer)
-      if (performance.now() - savedAt > 250) save()
+      if (performance.now() - savedAt > 1000) save()
       else timer = window.setTimeout(save, 150)
     }
     function save() {
@@ -234,6 +246,7 @@ function Showroom({ store, setStore }: Props) {
     // Phone address bars and keyboards change the height all the time. Only lay
     // the story out again for a real change, and stay at the same moment in it.
     function size() {
+      measure()
       const v = view.current,
         typing = !!card.current?.contains(document.activeElement)
       if (
@@ -247,7 +260,12 @@ function Showroom({ store, setStore }: Props) {
       } else if (typing) document.activeElement!.scrollIntoView({ block: 'nearest' })
       update()
     }
+    function measure() {
+      const el = card.current
+      if (el) rest.current = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }
+    }
     layout()
+    measure()
     const H = view.current.h
     const k = chapters.findIndex((x) => '#' + x.slug === location.hash)
     if (saved?.offset) window.scrollTo(0, saved.offset * H)
@@ -274,7 +292,8 @@ function Showroom({ store, setStore }: Props) {
 
   // Start the 3D stage once.
   useEffect(() => {
-    let done = false
+    let done = false,
+      grabbed = { at: '', size: '' }
     const start = requestAnimationFrame(() => {
       import('../showroom/engine')
         .then((mod) => {
@@ -284,28 +303,29 @@ function Showroom({ store, setStore }: Props) {
             fail: () => setFailed(true),
             frame: (b) => {
               bounds.current = b
-              const el = scene.current,
-                g = grab.current
-              el?.style.setProperty('--light', b.light.toFixed(3))
               place(b.pack, b.label)
-              if (g) {
-                g.style.transform = `translate(${b.x - b.r}px, ${b.y - b.r}px)`
-                g.style.width = g.style.height = b.r * 2 + 'px'
-              }
+              // Two digits, so it rarely changes. For tests and debugging.
+              const lamp = b.light.toFixed(2)
+              if (canvas.current && canvas.current.dataset.light !== lamp)
+                canvas.current.dataset.light = lamp
+              const g = grab.current
+              if (!g || b.pack) return
+              // Whole pixels are plenty for a touch area, and most frames then change nothing.
+              const at = `translate(${Math.round(b.x - b.r)}px, ${Math.round(b.y - b.r)}px)`,
+                size = Math.round(b.r * 2) + 'px'
+              if (at !== grabbed.at) g.style.transform = at
+              if (size !== grabbed.size) g.style.width = g.style.height = size
+              grabbed = { at, size }
             },
           })
           pose.current()
           // Warm the cache for the other chapters and the other fit.
-          window.setTimeout(() => {
+          window.setTimeout(async () => {
+            // One after the other, in the order they appear.
             for (const ch of chapters) {
               const pr = store.products.find((x) => x.id === ch.productId)!
-              mod.preload(
-                modelOf(
-                  pr,
-                  pr.colors.find((x) => x.id === ch.colorId),
-                ),
-                pr.fit,
-              )
+              const color = pr.colors.find((x) => x.id === ch.colorId)
+              await engine.current?.prepare(modelOf(pr, color), pr.fit)
             }
           }, 1500)
         })
@@ -477,7 +497,7 @@ function Showroom({ store, setStore }: Props) {
           (boxed ? ' boxed' : '')
         }
       >
-        <div className="scene" ref={scene} aria-hidden={failed}>
+        <div className="scene" aria-hidden={failed}>
           {failed ? (
             <img className="still" src={poster} alt={p.name + ' · ' + c.name} draggable="false" />
           ) : (

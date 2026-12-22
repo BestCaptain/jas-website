@@ -127,6 +127,8 @@ function App({ initial }: { initial: Store }) {
   )
 }
 const root = createRoot(document.getElementById('root')!)
+// The showroom needs its code and first model anyway. Fetch them alongside the catalog.
+if (location.pathname === '/') void import('./showroom/engine').catch(() => {})
 async function start() {
   try {
     const res = await fetch('/api/catalog')

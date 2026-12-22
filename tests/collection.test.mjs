@@ -38,6 +38,8 @@ test('models carry the materials the stage expects',()=>{
   for(const c of men.colors){
     const m=gltf(c.model)
     assert.deepEqual(m.materials.map(x=>x.name),['JAS_Fleece_'+c.id,'JAS_Logo'])
+    // Only this color's texture and the logo, or a phone downloads all six.
+    assert.equal(m.images.length,2)
   }
   // One women's model is recolored in the browser, so every color shares it.
   assert.equal(new Set(women.colors.map(c=>c.model)).size,1)

@@ -323,7 +323,7 @@
       "description": "Drawcord hood with metal eyelets, a cinched drawcord waist and ribbed cuffs. The JAS mark sits on the left chest.",
       "demo": true,
       "approved": false,
-      "model": "/assets/models/female-hoodie-white.glb",
+      "model": "/assets/models/female-hoodie.glb",
       "chartCm": null,
       "colors": [
         {
@@ -331,7 +331,7 @@
           "name": "White",
           "hex": "#F0F0ED",
           "approved": false,
-          "model": "/assets/models/female-hoodie-white.glb",
+          "model": "/assets/models/female-hoodie.glb",
           "posters": {
             "front": "/assets/posters/women-white-front.webp",
             "side": "/assets/posters/women-white-side.webp",
@@ -377,7 +377,7 @@
           "name": "Black",
           "hex": "#1F1F21",
           "approved": false,
-          "model": "/assets/models/female-hoodie-white.glb",
+          "model": "/assets/models/female-hoodie.glb",
           "posters": {
             "front": "/assets/posters/women-black-front.webp",
             "side": "/assets/posters/women-black-side.webp",
@@ -423,7 +423,7 @@
           "name": "Obsidian",
           "hex": "#151922",
           "approved": false,
-          "model": "/assets/models/female-hoodie-white.glb",
+          "model": "/assets/models/female-hoodie.glb",
           "posters": {
             "front": "/assets/posters/women-obsidian-front.webp",
             "side": "/assets/posters/women-obsidian-side.webp",
@@ -469,7 +469,7 @@
           "name": "Red",
           "hex": "#A8262C",
           "approved": false,
-          "model": "/assets/models/female-hoodie-white.glb",
+          "model": "/assets/models/female-hoodie.glb",
           "posters": {
             "front": "/assets/posters/women-red-front.webp",
             "side": "/assets/posters/women-red-side.webp",
@@ -515,7 +515,7 @@
           "name": "Grey",
           "hex": "#A9AAAD",
           "approved": false,
-          "model": "/assets/models/female-hoodie-white.glb",
+          "model": "/assets/models/female-hoodie.glb",
           "posters": {
             "front": "/assets/posters/women-grey-front.webp",
             "side": "/assets/posters/women-grey-side.webp",
@@ -561,7 +561,7 @@
           "name": "Pink",
           "hex": "#EAB9C8",
           "approved": false,
-          "model": "/assets/models/female-hoodie-white.glb",
+          "model": "/assets/models/female-hoodie.glb",
           "posters": {
             "front": "/assets/posters/women-pink-front.webp",
             "side": "/assets/posters/women-pink-side.webp",
@@ -607,7 +607,7 @@
           "name": "Purple",
           "hex": "#6A3FA8",
           "approved": false,
-          "model": "/assets/models/female-hoodie-white.glb",
+          "model": "/assets/models/female-hoodie.glb",
           "posters": {
             "front": "/assets/posters/women-purple-front.webp",
             "side": "/assets/posters/women-purple-side.webp",

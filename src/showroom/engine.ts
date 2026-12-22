@@ -30,10 +30,11 @@ import {
   type Object3D,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { Fit } from '../../shared/catalog'
 import { BOX, TIME, createParcel, phase } from './box'
-import { createFoldRig } from './fold.js'
+import { createFoldRig, type FoldRig } from './foldrig'
 import type { Quad } from './label'
 
 type RGB = [number, number, number]
@@ -95,9 +96,11 @@ export type Bounds = {
 }
 
 type Loaded = { root: Group; holder: Group; raw: Object3D; logo: Vector3; width: number }
-type Rig = ReturnType<typeof createFoldRig>
 const cache = new Map<string, Promise<Loaded>>()
-const loader = new GLTFLoader()
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+// Runs work when the page has nothing better to do. Safari has no idle callback.
+const idle = (run: () => void, wait = 1200) =>
+  'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: wait }) : setTimeout(run, 120)
 
 async function fetchModel(url: string, fit: Fit): Promise<Loaded> {
   const gltf = await loader.loadAsync(url)
@@ -148,7 +151,6 @@ function load(url: string, fit: Fit) {
     )
   return cache.get(url)!
 }
-export const preload = (url: string, fit: Fit) => void load(url, fit).catch(() => {})
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
 const ease = (current: number, target: number, rate: number, dt: number) =>
@@ -169,15 +171,26 @@ export function createEngine(
   gl.toneMapping = ACESFilmicToneMapping
   gl.shadowMap.enabled = true
   gl.shadowMap.type = PCFShadowMap
+  gl.shadowMap.autoUpdate = false
+  // Reading shader logs back makes the page wait for the graphics card.
+  gl.debug.checkShaderErrors = import.meta.env.DEV
   const small = matchMedia('(max-width: 800px)').matches
   let ratio = Math.min(devicePixelRatio || 1, small ? 1.75 : 2)
 
   const scene = new Scene()
-  const pmrem = new PMREMGenerator(gl)
-  const room = new RoomEnvironment()
-  scene.environment = pmrem.fromScene(room, 0.04).texture
-  room.dispose()
-  pmrem.dispose()
+  // Room reflections, in a turn of their own so a tap or scroll can get in between.
+  const lit = new Promise<void>((done) =>
+    setTimeout(() => {
+      if (alive) {
+        const pmrem = new PMREMGenerator(gl)
+        const room = new RoomEnvironment()
+        scene.environment = pmrem.fromScene(room, 0.04).texture
+        room.dispose()
+        pmrem.dispose()
+      }
+      done()
+    }),
+  )
 
   const camera = new PerspectiveCamera(30, 1, 0.05, 40)
   const lamp = new SpotLight(0xfff6ea, 0, 9, 0.42, 0.85, 1.2)
@@ -318,8 +331,16 @@ void main() {
   const turntable = new Group()
   packer.add(turntable)
   scene.add(packer)
-  const parcel = createParcel()
-  scene.add(parcel.root)
+  // The box is made once the hoodie is on screen, or when the finale asks for it.
+  let made: ReturnType<typeof createParcel> | null = null
+  function box() {
+    if (!made) {
+      made = createParcel(() => (stale = true))
+      made.pose(0)
+      scene.add(made.root)
+    }
+    return made
+  }
 
   const want: Want = {
     url: '',
@@ -361,31 +382,42 @@ void main() {
     pending = ''
 
   // One fold rig per fit. Colors only swap its materials.
-  const rigs: Partial<Record<Fit, Rig>> = {}
-  let folded = -1,
-    preparing = 0
+  const rigs: Partial<Record<Fit, FoldRig>> = {}
+  const measuring = new Set<Fit>()
+  let preparing = 0
+  /** The rig for the mounted model, or null while it is still being measured. */
   function rig() {
     if (!model) return null
-    const made = (rigs[mounted] ??= createFoldRig(model.holder, mounted === 'women' ? 'female' : 'male'))
-    if (made.group.parent !== model.holder) {
-      made.setMaterials(model.raw)
-      model.holder.add(made.group)
-      made.group.visible = false
-      folded = -1
+    const ready = rigs[mounted]
+    if (!ready) {
+      const fit = mounted,
+        { holder, raw } = model
+      if (!measuring.has(fit)) {
+        measuring.add(fit)
+        void createFoldRig(holder, raw, fit === 'women' ? 'female' : 'male').then((r) => {
+          rigs[fit] = r
+          if (alive && mounted === fit && rig()) warm()
+        })
+      }
+      return null
     }
-    return made
+    if (ready.group.parent !== model.holder) {
+      ready.setMaterials(model.raw)
+      model.holder.add(ready.group)
+      ready.group.visible = false
+    }
+    return ready
   }
   /** Fold progress 0 to 1. At 0 the plain model shows. */
   function fold(k: number) {
     if (!model) return
-    const made = k > 0 ? rig() : rigs[mounted]
-    if (made?.group.parent === model.holder) made.group.visible = k > 0
-    model.raw.visible = !(k > 0)
-    if (k > 0 && k !== folded) {
-      made!.update(k)
-      folded = k
-    }
+    const r = k > 0 ? rig() : rigs[mounted]
+    if (r?.group.parent === model.holder) r.group.visible = k > 0
+    model.raw.visible = !(k > 0 && r)
+    if (k > 0) r?.update(k)
   }
+  /** Build the shaders of everything in the scene in the background. */
+  const warm = () => gl.compileAsync(scene, camera).catch(() => {})
 
   let mounted: Fit = 'men'
   function mount(next: Loaded, url: string, fit: Fit) {
@@ -403,9 +435,22 @@ void main() {
     next.raw.traverse((o: Object3D) => {
       if (o instanceof Mesh && o.material instanceof MeshStandardMaterial) parts.push(o.material)
     })
-    // Have the fold ready before the finale, once this model has settled.
+    stale = true
+    settled = performance.now() + 2500
+    // Have the box and the fold ready before the finale, once this model has settled.
     clearTimeout(preparing)
-    preparing = window.setTimeout(() => alive && rig(), 700)
+    preparing = window.setTimeout(
+      () =>
+        idle(() => {
+          if (!alive) return
+          if (!made) {
+            box()
+            void warm()
+          }
+          idle(() => alive && rig())
+        }),
+      700,
+    )
     now.pop = 0.9
   }
   // The women's model ships once and is painted here. Men's colors are baked.
@@ -426,6 +471,7 @@ void main() {
         ),
       )
     painted = key
+    stale = true
   }
   function sync() {
     // One request per wanted model. A failed model is not retried each frame.
@@ -435,8 +481,12 @@ void main() {
       my = ++request
     pending = url
     load(url, fit)
-      .then((m) => {
+      .then(async (m) => {
         if (my !== request) return
+        await lit
+        // Build its shaders first, so the page keeps scrolling meanwhile.
+        await gl.compileAsync(m.root, camera, scene).catch(() => {})
+        if (my !== request || !alive) return
         pending = ''
         mount(m, url, fit)
         hooks.ready()
@@ -450,30 +500,43 @@ void main() {
     raf = 0,
     slow = 0,
     alive = true,
-    boost = 0
+    boost = 0,
+    // Something changed that the pose does not show, such as a new color or image.
+    stale = true,
+    drawn = '',
+    moving = false,
+    settled = Infinity,
+    odd = false
   const look = new Vector3(),
     centre = new Vector3(),
     probe = new Vector3(),
     focusA = new Vector3(),
     focusB = new Vector3()
 
+  // The observer reports size changes. Asking every frame would lay the page out again.
+  let w = canvas.clientWidth,
+    h = canvas.clientHeight
+  const watch = new ResizeObserver(() => {
+    w = canvas.clientWidth
+    h = canvas.clientHeight
+  })
+  watch.observe(canvas)
   function resize() {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight
     if (w === width && h === height && gl.getPixelRatio() === ratio) return
     width = w
     height = h
     gl.setPixelRatio(ratio)
     gl.setSize(w, h, false)
     camera.aspect = w / Math.max(1, h)
+    stale = true
   }
 
   function frame(time: number) {
     raf = requestAnimationFrame(frame)
     if (document.hidden || !alive) return
     const dt = Math.min(0.05, (time - last) / 1000)
-    // Folding bends every vertex, so slow frames there say nothing about pixels.
-    if (dt > 0.034 && now.pack === 0 && ++slow > 40 && ratio > 1) {
+    // Lower the resolution only when drawing itself stays slow, not while things load.
+    if (dt > 0.034 && moving && time > settled && ++slow > 40 && ratio > 1) {
       ratio = Math.max(1, ratio * 0.8)
       slow = 0
     } else if (dt < 0.02) slow = Math.max(0, slow - 1)
@@ -493,8 +556,10 @@ void main() {
     now.pop = ease(now.pop, 1, 9, dt)
     now.podium = ease(now.podium, want.podium, 6, dt)
     now.halo = ease(now.halo, want.halo, 5, dt)
-    now.pack = ease(now.pack, want.pack, 9, dt)
-    if (Math.abs(now.pack - want.pack) < 0.0005) now.pack = want.pack
+    // Wait on the podium for the few moments a fold can still be measuring.
+    const pack = want.pack > 0 && model && !rig() ? 0 : want.pack
+    now.pack = ease(now.pack, pack, 9, dt)
+    if (Math.abs(now.pack - pack) < 0.0005) now.pack = pack
     const pk = now.pack
     boost *= Math.exp(-2.2 * dt)
     if (pk > 0.0005) {
@@ -531,13 +596,14 @@ void main() {
     stone.emissive.setScalar(0.02 * L)
 
     // Finale: fold on the podium, rise, and drop into the box as it slides in.
-    const w = model ? Math.max(0.62, model.width) : 0.8
-    parcel.pose(pk)
+    const reachX = model ? Math.max(0.62, model.width) : 0.8
+    const parcel = pk > 0 ? box() : made
+    parcel?.pose(pk)
     fold(clamp01((pk - TIME.fold[0]) / (TIME.fold[1] - TIME.fold[0])))
     // Folded layers lie millimetres apart. Keep them from shadowing each other in specks.
     lamp.shadow.bias = MathUtils.lerp(-0.0005, -0.0016, phase(pk, [0.03, 0.12]))
     const drop = phase(pk, TIME.drop)
-    packer.rotation.y = parcel.root.rotation.y * drop
+    packer.rotation.y = (parcel?.root.rotation.y ?? 0) * drop
     packer.position.y = MathUtils.lerp((BOX.h + 0.24) * phase(pk, TIME.rise), BOX.t + 0.05, drop)
     packer.visible = pk < TIME.long[1]
 
@@ -547,7 +613,7 @@ void main() {
     // Portrait screens let spread sleeves run a little past the edge.
     const reach = camera.aspect < 0.8 ? 2.5 : 1.9
     let tall = 1.12 / fill01,
-      wide = (2 * w) / (fill01 * reach)
+      wide = (2 * reachX) / (fill01 * reach)
     centre.set(0, 0.5, 0)
     look.copy(centre)
     if (model && now.logo > 0.001) {
@@ -559,8 +625,8 @@ void main() {
     let ox = now.x,
       oy = now.y
     const form = want.form
-    if (form) parcel.fit(form.w, form.h, height)
-    if (pk > 0) {
+    if (form) parcel?.fit(form.w, form.h, height)
+    if (parcel && pk > 0) {
       // Look down on the fold, pull back for the box, then go straight at the label.
       const k1 = phase(pk, [0.02, 0.13]),
         k2 = phase(pk, [0.44, 0.56]),
@@ -576,7 +642,7 @@ void main() {
         MathUtils.lerp(MathUtils.lerp(MathUtils.lerp(a, b, k1), c, k2), d, k3)
       // At the end one label pixel is one form pixel.
       tall = mix(tall, 1.32, 1.55, form ? (lh * height) / form.h : lh * 1.3)
-      wide = mix(wide, Math.min(1.35, w), 1.35, form ? (lw * width) / form.w : lw * 1.2)
+      wide = mix(wide, Math.min(1.35, reachX), 1.35, form ? (lw * width) / form.w : lw * 1.2)
       elevation = mix(elevation, 50, MathUtils.lerp(42, 27, phase(pk, TIME.long)), 0)
       if (form) {
         ox = MathUtils.lerp(ox, (form.x + form.w / 2) / width - 0.5, k3)
@@ -595,7 +661,32 @@ void main() {
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld(true)
     podium.visible = now.logo < 0.98 && P > 0.01
-    gl.render(scene, camera)
+    // Draw only what differs from the last picture. A still phone stays cool.
+    const p = podium.visible && pk < 1 ? hum * P : 0
+    const pose = [
+      L,
+      now.halo,
+      P,
+      p,
+      pk,
+      pk < 1 ? now.yaw : 0,
+      now.pitch,
+      now.pop,
+      ...camera.position,
+      ox,
+      oy,
+    ]
+      .map((v) => v.toFixed(4))
+      .join()
+    moving = pose !== drawn || stale
+    if (moving) {
+      // The soft shadow may trail a slow turn by one frame. Nobody can see that.
+      odd = !odd
+      lamp.shadow.needsUpdate = gl.shadowMap.needsUpdate = stale || pk > 0 || odd
+      drawn = pose
+      stale = false
+      gl.render(scene, camera)
+    }
 
     // Report the hoodie's screen circle for hover, glow and the grab area.
     probe.set(0, 0.5, 0).project(camera)
@@ -604,7 +695,7 @@ void main() {
     probe.set(0, 1, 0).project(camera)
     const topY = (-probe.y * 0.5 + 0.5) * height
     let label: Quad | null = null
-    if (pk >= TIME.zoom[0]) {
+    if (parcel && pk >= TIME.zoom[0]) {
       label = parcel.corners.flatMap((corner) => {
         parcel.label.localToWorld(probe.copy(corner)).project(camera)
         return [(probe.x * 0.5 + 0.5) * width, (-probe.y * 0.5 + 0.5) * height]
@@ -646,6 +737,21 @@ void main() {
       })
       if (want.yaw !== null) now.yaw = want.yaw
     },
+    /** Get a model ready ahead of its chapter: download, shaders and textures. */
+    async prepare(url: string, fit: Fit) {
+      try {
+        const m = await load(url, fit)
+        await lit
+        if (!alive) return
+        await gl.compileAsync(m.root, camera, scene)
+        m.raw.traverse((o) => {
+          if (!alive || !(o instanceof Mesh)) return
+          for (const map of [o.material.map, o.material.normalMap]) if (map) gl.initTexture(map)
+        })
+      } catch {
+        // The chapter tries again and reports the failure.
+      }
+    },
     /** Add spin from scrolling, in degrees per second. */
     nudge(amount: number) {
       boost = Math.min(150, boost + amount)
@@ -653,9 +759,10 @@ void main() {
     dispose() {
       alive = false
       clearTimeout(preparing)
+      watch.disconnect()
       cancelAnimationFrame(raf)
       canvas.removeEventListener('webglcontextlost', lost)
-      parcel.dispose()
+      made?.dispose()
       haloMap.dispose()
       spillMap.dispose()
       gl.dispose()

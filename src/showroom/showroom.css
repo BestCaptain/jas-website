@@ -589,3 +589,20 @@
     animation: none;
   }
 }
+
+/* Blurring a moving 3D picture is among the most expensive things a phone can do.
+   The panels are dark enough to go without it. */
+@media (pointer: coarse) {
+  .showroom {
+    --panel: rgba(18, 18, 20, 0.94);
+  }
+  .approach {
+    backdrop-filter: none;
+    background: rgba(14, 14, 16, 0.86);
+    animation: none;
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+  .panel {
+    backdrop-filter: none;
+  }
+}

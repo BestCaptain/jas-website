@@ -4,6 +4,9 @@ import { submit } from './orders'
 import { notify } from './notifications'
 import { queue } from './staff'
 
+// Built files carry a content hash in the name, so a copy never goes out of date.
+const hashed = /^\/assets\/[\w-]+-[\w-]{8}\.(js|css|woff2)$/
+
 const local = new Set(['localhost', '127.0.0.1', '[::1]'])
 
 export async function handle(req: Request, env: Env, ctx: ExecutionContext, adapters?: Services) {
@@ -11,9 +14,11 @@ export async function handle(req: Request, env: Env, ctx: ExecutionContext, adap
     const url = new URL(req.url),
       path = url.pathname,
       method = req.method
-    // Visitors always get the encrypted site. Local addresses have no certificate.
-    if (url.protocol === 'http:' && !local.has(url.hostname)) {
+    // One public address: encrypted and without www. Local addresses have no certificate.
+    const www = url.hostname.startsWith('www.')
+    if (www || (url.protocol === 'http:' && !local.has(url.hostname))) {
       url.protocol = 'https:'
+      if (www) url.hostname = url.hostname.slice(4)
       return new Response(null, {
         status: 308,
         headers: { Location: url.href, 'Cache-Control': 'no-store' },
@@ -86,9 +91,14 @@ export async function handle(req: Request, env: Env, ctx: ExecutionContext, adap
     res.headers.set('X-Robots-Tag', 'noindex, nofollow')
     res.headers.set(
       'Content-Security-Policy',
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+      "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
     )
     if (!isAsset) res.headers.set('Cache-Control', 'private, no-store')
+    else if (result.ok)
+      res.headers.set(
+        'Cache-Control',
+        hashed.test(path) ? 'public, max-age=31536000, immutable' : 'public, max-age=86400',
+      )
     return res
   } catch {
     return failure('unavailable', 503)
