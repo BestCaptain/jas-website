@@ -64,7 +64,11 @@ function Shop() {
     </div>
   )
 }
-function Policy({ privacy }: { privacy: boolean }) {
+function Policy({ privacy, byMail }: { privacy: boolean; byMail: boolean }) {
+  // Orders by email replace the parts that say the demo sends nothing.
+  const text = privacy
+    ? t.privacyText.map((s, i) => (byMail && i === 1 ? t.mail.privacy : s))
+    : t.termsText.map((s, i) => (byMail && i === 2 ? t.mail.terms : s))
   return (
     <>
       <Header />
@@ -72,7 +76,7 @@ function Policy({ privacy }: { privacy: boolean }) {
         <Return />
         <p className="kicker">{t.draft}</p>
         <h1>{privacy ? t.privacy : t.terms}</h1>
-        {(privacy ? t.privacyText : t.termsText).map((s) => (
+        {text.map((s) => (
           <p key={s}>{s}</p>
         ))}
       </main>
@@ -127,7 +131,7 @@ function App({ initial }: { initial: Store }) {
       ) : path === '/staff' || path.startsWith('/staff/') ? (
         <Staff />
       ) : path === '/privacy' || path === '/delivery-returns' ? (
-        <Policy privacy={path === '/privacy'} />
+        <Policy privacy={path === '/privacy'} byMail={store.demo && !!store.support} />
       ) : (
         <Notice message={t.error} />
       )}

@@ -653,3 +653,71 @@ test('demo Worker contract, privacy headers and restricted staff', async ({ requ
     'immutable',
   )
 })
+
+test('payment notice: order by email or back to the main page', async ({ browser }) => {
+  const context = await browser.newContext({
+    baseURL: 'http://127.0.0.1:8787',
+    viewport: { width: 390, height: 844 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+    reducedMotion: 'reduce',
+  })
+  const p = await context.newPage()
+  let posts = 0
+  p.on('request', (r) => {
+    if (r.method() === 'POST') posts++
+  })
+  await p.route('**/api/catalog', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), support: 'orders@example.com' },
+    })
+  })
+  await p.goto('/order/mens-hoodie?color=red')
+  await expect(p.locator('.demo')).toHaveText(copies.en.mail.banner)
+  await expect(p.locator('.progress li')).toHaveCount(3)
+  await p.getByRole('radio', { name: 'M', exact: true }).check()
+  await button(p, 'Continue to delivery').click()
+  for (const [key, value] of Object.entries({
+    fullName: 'Li & Co',
+    email: 'demo@example.com',
+    phone: '+8613800138000',
+    city: '上海',
+    line1: 'Example 1',
+    postalCode: '200000',
+  }))
+    await p.locator('#' + key).fill(value)
+  await p.locator('#countryCode').selectOption('CN')
+  await p.locator('#region').fill('上海')
+  await p.locator('#district').fill('Example')
+  await button(p, 'Continue to payment').click()
+  const notice = p.getByRole('dialog', { name: copies.en.mail.title })
+  await expect(notice).toBeVisible()
+  // Closing shows the payment methods, and the button there opens the notice with the choice.
+  await p.keyboard.press('Escape')
+  await expect(notice).toHaveCount(0)
+  await p.getByRole('radio', { name: /Alipay/ }).check()
+  await button(p, copies.en.mail.send).click()
+  const send = notice.getByRole('link', { name: copies.en.mail.send })
+  const link = new URL((await send.getAttribute('href'))!)
+  expect(link.pathname).toBe('orders@example.com')
+  expect(link.searchParams.get('subject')).toBe('JAS order: Men’s Hoodie / Red / M')
+  const text = link.searchParams.get('body')!.replaceAll('\r', '')
+  for (const part of ['USD 89.00', 'Alipay', 'Li & Co', '+8613800138000', '上海', 'China'])
+    expect(text).toContain(part)
+  await send.click()
+  const sent = p.getByRole('dialog', { name: copies.en.mail.sent })
+  await expect(sent.locator('pre')).toHaveText(text)
+  await button(p, copies.en.mail.copy).click()
+  await expect(button(p, copies.en.mail.copied)).toBeVisible()
+  expect((await p.evaluate(() => navigator.clipboard.readText())).replaceAll('\r', '')).toBe(text)
+  await sent.getByRole('link', { name: copies.en.mail.home }).click()
+  await expect(p).toHaveURL('/')
+  await expect(p.getByRole('dialog')).toHaveCount(0)
+  await expect.poll(() => p.evaluate(() => scrollY)).toBe(0)
+  await p.goto('/privacy')
+  await expect(p.getByText(copies.en.mail.privacy)).toBeVisible()
+  // The site itself sends nothing.
+  expect(posts).toBe(0)
+  await context.close()
+})

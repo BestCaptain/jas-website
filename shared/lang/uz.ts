@@ -200,6 +200,27 @@ const uz: Copy = {
     'Mamlakatlar, jo‘natish muddati hamda qaytarish, almashtirish va bekor qilish shartlari hali tasdiqlanmagan. Demo so‘rovlar jo‘natilmaydi.',
   ],
   demo: 'Faqat ko‘rish uchun — namunaviy ma’lumot kiriting. Buyurtma yuborilmaydi.',
+  mail: {
+    banner:
+      'Sayt hali ishlab chiqilmoqda. Hozircha bu yerda to‘lab bo‘lmaydi, lekin email orqali buyurtma berishingiz mumkin.',
+    title: 'Onlayn to‘lov hali tayyor emas',
+    text: 'Sayt hali ishlab chiqilmoqda, shuning uchun bu yerda to‘lab bo‘lmaydi. Xudini baribir olishingiz mumkin: buyurtmangizni bizga email orqali yuboring.',
+    next: 'Biz umumiy summa va to‘lov usulini javob xatida yozamiz. To‘lovingizni olgach, xudini manzilingizga jo‘natamiz.',
+    safe: 'Xatga karta yoki bank ma’lumotlarini yozmang.',
+    send: 'Ma’lumotlarimni yuborish',
+    home: 'Bosh sahifaga qaytish',
+    sent: 'Endi pochta ilovasida yuborishni bosing',
+    check:
+      'Pochta ilovasi tayyor buyurtma bilan ochilishi kerak. Uni tekshiring va o‘sha yerda yuborishni bosing. Buyurtma bizga shundan keyingina yetib keladi.',
+    fallback: 'Hech narsa ochilmadimi yoki xat bo‘shmi? Buyurtmani nusxalab, shu manzilga yuboring:',
+    copy: 'Buyurtmani nusxalash',
+    copied: 'Nusxalandi',
+    hello: 'Salom, JAS! Men shu xudiga buyurtma bermoqchiman.',
+    privacy:
+      'Kiritganlaringiz faqat shu oynada qoladi. Email orqali buyurtma bersangiz, ularni JASga o‘z pochta ilovangiz yuboradi. Sayt qurilmangizda faqat tanlagan tilingizni eslab qoladi.',
+    terms:
+      'JAS jo‘natish muddati hamda qaytarish, almashtirish va bekor qilish shartlarini to‘lovdan oldin email orqali yozadi.',
+  },
   orderTitle: 'Buyurtma so‘rovi',
   progress: ['Xudi', 'Manzil', 'To‘lov', 'Tekshirish'],
   chooseHoodie: 'Xudini tanlang',

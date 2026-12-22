@@ -23,6 +23,7 @@ import {
   type Problem,
 } from '../../shared/validation'
 import { countryName, language } from '../language'
+import { MailOrder } from '../MailOrder'
 import { SizeGuide } from '../SizeGuide'
 import { Header, Return, Footer, Notice, Modal, Poster, dark, go, two } from '../ui'
 import './forms.css'
@@ -114,6 +115,9 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
   const [errors, mark] = useState<Record<string, Problem | ''>>({})
   const [message, warn] = useState<keyof typeof t.notices | ''>('')
   const [guide, show] = useState(false)
+  // Until the site takes payments, an order leaves as the customer's own email.
+  const byMail = store.demo ? store.support : undefined
+  const [mailing, mail] = useState(false)
   useEffect(() => {
     if (!locked) return
     const block = (e: BeforeUnloadEvent) => e.preventDefault()
@@ -202,6 +206,17 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
       </div>
     )
   }
+  const address = (country = '') =>
+    [
+      data.fullName,
+      data.email,
+      data.phone,
+      data.line1,
+      data.line2,
+      [data.district, data.city, data.region, data.postalCode].filter(Boolean).join(', '),
+      country,
+      data.instructions,
+    ].filter(Boolean)
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (current.current.pending || current.current.receipt || !c) return
@@ -239,6 +254,8 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
       // Another country may not offer the method picked before.
       const keep = payment && methods.includes(payment) ? payment : ''
       mark({})
+      if (byMail) mail(true)
+      if (byMail && step === 2) return
       edit({ step: step + 1, payment: keep })
       return
     }
@@ -376,7 +393,7 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
     <>
       {!receipt && (
         <ol className="progress">
-          {t.progress.map((s, i) => (
+          {t.progress.slice(0, byMail ? 3 : 4).map((s, i) => (
             <li
               key={s}
               aria-current={step === i ? 'step' : undefined}
@@ -545,7 +562,7 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
                 {t.editDelivery}
               </button>
               <button className="primary">
-                {t.review}
+                {byMail ? t.mail.send : t.review}
                 <ArrowRight />
               </button>
             </>
@@ -598,18 +615,7 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
                 </button>
               </div>
               <p className="address" dir="auto">
-                {[
-                  data.fullName,
-                  data.email,
-                  data.phone,
-                  data.line1,
-                  data.line2,
-                  [data.district, data.city, data.region, data.postalCode].filter(Boolean).join(', '),
-                  data.countryCode && countryName(data.countryCode),
-                  data.instructions,
-                ]
-                  .filter(Boolean)
-                  .join('\n')}
+                {address(data.countryCode && countryName(data.countryCode)).join('\n')}
               </p>
               <p className="manual">
                 {t.manual} {t.duties}
@@ -624,27 +630,60 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
       )}
     </>
   )
-  const dialogs = guide && (
-    <Modal title={t.guide} close={() => show(false)} wide>
-      <SizeGuide
-        product={p}
-        size={size}
-        offered={c?.variants.filter((v) => v.available).map((v) => v.size)}
-        pick={
-          c &&
-          ((chosen) => {
-            edit({ size: chosen })
-            mark({})
-            show(false)
-          })
-        }
-      />
-    </Modal>
+  /** JAS reads these emails, so the item, the method and the country are in English. */
+  function letter(to: string) {
+    const item = [p.name, c!.name, size].join(' / ')
+    const country = new Intl.DisplayNames('en', { type: 'region' }).of(data.countryCode)
+    const lines = [
+      t.mail.hello,
+      '',
+      t.item + ': ' + item,
+      t.price + ': ' + price(c!, size).replace(/\s/g, ' '),
+      payment && t.payment + ': ' + methodOf(payment).name,
+      '',
+      t.delivery + ':',
+      ...address(country),
+    ]
+    return {
+      to,
+      subject: 'JAS order: ' + item,
+      body: lines.filter((s, i) => s || i === 1 || i === 5).join('\n'),
+    }
+  }
+  const mailDialog = mailing && byMail && row && (
+    <MailOrder
+      {...letter(byMail)}
+      close={() => mail(false)}
+      home={() => {
+        mail(false)
+        // The entries stay for a second look. Payment comes last again.
+        edit({ step: 0 })
+      }}
+    />
   )
+  const dialogs =
+    mailDialog ||
+    (guide && (
+      <Modal title={t.guide} close={() => show(false)} wide>
+        <SizeGuide
+          product={p}
+          size={size}
+          offered={c?.variants.filter((v) => v.available).map((v) => v.size)}
+          pick={
+            c &&
+            ((chosen) => {
+              edit({ size: chosen })
+              mark({})
+              show(false)
+            })
+          }
+        />
+      </Modal>
+    ))
   if (embedded)
     return (
       <div className="labelForm">
-        {store.demo && <p className="demo">{t.demo}</p>}
+        {store.demo && <p className="demo">{byMail ? t.mail.banner : t.demo}</p>}
         {c && (
           <p className="chosen">
             <i className="chip" style={{ background: c.hex }} />
@@ -663,7 +702,7 @@ function Request({ p, store, setStore, embedded }: Props & { p: Product; embedde
       <main className="order">
         <div className="orderTop">
           <Return />
-          {store.demo && <p className="demo">{t.demo}</p>}
+          {store.demo && <p className="demo">{byMail ? t.mail.banner : t.demo}</p>}
         </div>
         <div className="orderGrid">
           <aside className="summary">

@@ -74,14 +74,17 @@ export function services(env: Env): Services {
     })
     if (!response.ok) throw Error('delivery_failed')
   }
-  if (env.ORDER_MODE !== 'live')
+  if (env.ORDER_MODE !== 'live') {
+    // With a contact address, the demo offers orders by email. The Worker still takes none.
+    const support = z.email().safeParse(env.SUPPORT_EMAIL)
     return {
-      store: sample,
+      store: support.success ? { ...sample, support: support.data } : sample,
       authorize,
       send: async () => {
         throw Error('disabled')
       },
     }
+  }
   if (
     !env.DB ||
     !env.PUBLIC_ORIGIN ||

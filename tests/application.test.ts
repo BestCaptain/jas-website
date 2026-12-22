@@ -8,6 +8,7 @@ import { payments, paymentsFor } from '../shared/payments'
 import { regions, fields } from '../shared/validation'
 import { suggest } from '../shared/sizing'
 import { bodyOf, convert, nobody } from '../src/SizeFinder'
+import { mailLink } from '../src/MailOrder'
 import { choose, languages } from '../src/language'
 import { copies } from './fixtures/copies'
 import { sample, catalog, liveCatalog } from '../worker/catalog'
@@ -382,4 +383,32 @@ test('height and weight lead to a size, never to a smaller one for a bigger body
   const back = convert(imperial, 'cm')
   assert.deepEqual([back.cm, back.kg], ['183', '80'])
   assert.deepEqual(convert(nobody, 'inch'), nobody)
+})
+
+test('a contact address turns on orders by email in the demo and nothing else', async () => {
+  const get = async (path: string, SUPPORT_EMAIL?: string, method = 'GET') =>
+    handle(
+      new Request('https://shop.test' + path, { method }),
+      { ORDER_MODE: 'demo', SUPPORT_EMAIL } as Parameters<typeof handle>[1],
+      {} as ExecutionContext,
+    )
+  const store = async (address?: string) =>
+    (await (await get('/api/catalog', address)).json()) as { demo: boolean; support?: string }
+  assert.equal((await store()).support, undefined)
+  assert.equal((await store('not an address')).support, undefined)
+  const open = await store('orders@example.com')
+  assert.equal(open.support, 'orders@example.com')
+  assert.equal(open.demo, true)
+  assert.equal((await get('/api/order-requests', 'orders@example.com', 'POST')).status, 403)
+})
+test('the email link keeps every character and stays short enough for Windows', () => {
+  const body = 'Name & Co\n+86 138 0013 8000\n上海市 100% #5?'
+  const link = new URL(mailLink('orders@example.com', 'JAS order: A / B', body))
+  assert.equal(link.pathname, 'orders@example.com')
+  // Mail apps read a plus as a plus, not as a space.
+  assert.ok(!link.search.includes('+'))
+  assert.equal(link.searchParams.get('body'), body.replaceAll('\n', '\r\n'))
+  const long = mailLink('orders@example.com', 'JAS order', '上'.repeat(400))
+  assert.ok(long.length < 1900)
+  assert.equal(new URL(long).searchParams.get('body'), '')
 })

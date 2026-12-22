@@ -154,6 +154,27 @@ const fr: Copy = {
     'Les destinations, les délais d’expédition et les conditions de retour, d’échange et d’annulation sont en attente de validation. Les demandes de démo ne sont jamais expédiées.',
   ],
   demo: 'Aperçu uniquement : utilisez des informations fictives. Aucune commande ne sera envoyée.',
+  mail: {
+    banner:
+      'Ce site est encore en construction. Vous ne pouvez pas encore payer ici, mais vous pouvez commander par e-mail.',
+    title: 'Le paiement en ligne n’est pas encore prêt',
+    text: 'Ce site est encore en construction : vous ne pouvez pas encore payer ici. Vous pouvez quand même commander votre sweat en nous écrivant par e-mail.',
+    next: 'Nous vous répondrons avec le total et la façon de payer. Dès réception de votre paiement, nous expédierons le sweat à votre adresse.',
+    safe: 'N’indiquez pas vos données de carte ou de compte bancaire dans l’e-mail.',
+    send: 'Envoyer mes informations',
+    home: 'Retour à la page d’accueil',
+    sent: 'Appuyez maintenant sur Envoyer dans votre messagerie',
+    check:
+      'Votre messagerie devrait s’ouvrir avec votre commande déjà remplie. Vérifiez-la, puis appuyez sur Envoyer. Nous ne recevrons votre commande qu’à ce moment-là.',
+    fallback: 'Rien ne s’est ouvert, ou l’e-mail est vide ? Copiez votre commande et envoyez-la à',
+    copy: 'Copier ma commande',
+    copied: 'Copié',
+    hello: 'Bonjour JAS, je souhaite commander ce sweat.',
+    privacy:
+      'Vos informations restent dans cet onglet. Si vous commandez par e-mail, c’est votre propre messagerie qui les envoie à JAS. Le site retient uniquement la langue choisie, sur votre appareil.',
+    terms:
+      'JAS vous indiquera par e-mail, avant le paiement, le délai d’expédition et les conditions de retour, d’échange et d’annulation.',
+  },
   orderTitle: 'Demande de commande',
   progress: ['Sweat', 'Livraison', 'Paiement', 'Résumé'],
   chooseHoodie: 'Choisissez votre sweat',

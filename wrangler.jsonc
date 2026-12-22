@@ -31,7 +31,8 @@
       "name": "jas-storefront-production",
       "workers_dev": false,
       "preview_urls": false,
-      "vars": { "ORDER_MODE": "demo" },
+      // The public address for orders by email, until the site takes payments.
+      "vars": { "ORDER_MODE": "demo", "SUPPORT_EMAIL": "orders@jasculture.online" },
       // Live orders only, after approval. Demo mode needs neither.
       // "d1_databases": [
       //   {

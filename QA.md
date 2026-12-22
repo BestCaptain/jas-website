@@ -103,3 +103,4 @@ Measured in desktop Chrome with a phone profile (390×844, processor slowed 4 ti
 - The size guide holds example measurements. They have to be replaced with measurements of the real garments.
 - The first form step now chooses the hoodie, color and size; a switch in the form also changes the 3D scene. The language list is a menu in the site's style that works with keyboard, touch and right-to-left pages.
 - The size finder estimates the chest from height and weight. Unit tests check typical bodies, both unit systems and that a heavier person never gets a smaller size. It has not been compared with people wearing the real garments.
+- Orders by email: the notice opens on the payment step, was checked in ten languages on a phone and in three on a desktop, and the page sent no request of its own. Tests cover the letter, the copy button, both choices and that the Worker still refuses orders. Sending from a real email app was not tested.

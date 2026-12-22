@@ -55,7 +55,7 @@ Keep nonsecret configuration in the specific environment. Use the Cloudflare sec
 | `PUBLIC_ORIGIN` | Exact canonical HTTPS origin with no path or trailing slash. Used for protected links and origin checks. |
 | `ACCESS_ISSUER`, `ACCESS_AUD`, `STAFF_EMAILS` | Cloudflare Access team HTTPS issuer, application audience, and comma-separated approved staff emails. |
 | `MAIL_TOKEN`, `MAIL_FROM`, `ALERT_TO` | Secret Resend token, verified sender address and restricted staff inbox. |
-| `SUPPORT_EMAIL` | Owner-approved public support address. |
+| `SUPPORT_EMAIL` | Owner-approved public support address. In demo mode it also turns on orders by email: every visitor can see the address, and orders arrive there as normal emails. |
 | `DESTINATIONS` | Approved comma-separated uppercase country codes. The demo offers all of `shared/validation.ts`, including CN. List only countries JAS ships to, and verify the rules for each. |
 | `PAYMENTS` | Approved comma-separated method ids from `shared/payments.ts`, for example `card,paypal,alipay,wechat`. Every destination needs at least one. |
 | `LIVE_CATALOG` | Separate compact JSON in the catalog shape. Strip supplier and cost information. Set demo flags false, approve each product, color and size, provide actual non-demo SKUs, positive minor-unit prices and all required measurements. Bump revision on every change. |

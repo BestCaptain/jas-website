@@ -154,6 +154,28 @@ const de: Copy = {
     'Zielländer, Versandzeiten sowie Bedingungen für Rückgabe, Umtausch und Stornierung müssen noch freigegeben werden. Demo-Anfragen werden nie versendet.',
   ],
   demo: 'Nur Vorschau – bitte Beispieldaten verwenden. Es wird keine Bestellung gesendet.',
+  mail: {
+    banner:
+      'Diese Website ist noch im Aufbau. Sie können hier noch nicht bezahlen, aber per E-Mail bestellen.',
+    title: 'Online-Zahlung ist noch nicht möglich',
+    text: 'Diese Website ist noch im Aufbau, deshalb können Sie hier noch nicht bezahlen. Ihren Hoodie bekommen Sie trotzdem: Senden Sie uns Ihre Bestellung per E-Mail.',
+    next: 'Wir antworten mit dem Gesamtbetrag und den Zahlungsinformationen. Sobald Ihre Zahlung da ist, senden wir den Hoodie an Ihre Adresse.',
+    safe: 'Bitte schreiben Sie keine Karten- oder Bankdaten in die E-Mail.',
+    send: 'Meine Angaben senden',
+    home: 'Zurück zur Startseite',
+    sent: 'Jetzt im E-Mail-Programm auf Senden drücken',
+    check:
+      'Ihr E-Mail-Programm sollte sich mit der fertigen Bestellung öffnen. Prüfen Sie sie und drücken Sie dort auf Senden. Erst dann erhalten wir Ihre Bestellung.',
+    fallback:
+      'Nichts geöffnet oder die E-Mail ist leer? Kopieren Sie Ihre Bestellung und senden Sie sie an',
+    copy: 'Bestellung kopieren',
+    copied: 'Kopiert',
+    hello: 'Hallo JAS, ich möchte diesen Hoodie bestellen.',
+    privacy:
+      'Ihre Eingaben bleiben in diesem Tab. Wenn Sie per E-Mail bestellen, sendet Ihr eigenes E-Mail-Programm sie an JAS. Die Website merkt sich nur die gewählte Sprache auf Ihrem Gerät.',
+    terms:
+      'JAS nennt Ihnen vor der Zahlung per E-Mail die Versandzeit und die Bedingungen für Rückgabe, Umtausch und Stornierung.',
+  },
   orderTitle: 'Bestellanfrage',
   progress: ['Hoodie', 'Lieferung', 'Zahlung', 'Prüfen'],
   chooseHoodie: 'Hoodie wählen',
