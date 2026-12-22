@@ -2,9 +2,16 @@
 
 ## Current boundary
 
-The intended Cloudflare zone is **jasculture.online**. Choose the canonical hostname (apex `jasculture.online` or `www.jasculture.online`) and redirect the other one to it. Confirm control of the zone and inventory its existing records before any change. The domain stays out of source files: it is supplied only through the production `PUBLIC_ORIGIN` setting (for example `https://jasculture.online`) and a Custom Domain on the production Worker. There is no hostname binding in this project. No public site, remote D1 database or outbound notification service was provisioned. The checked-in configuration sets demo mode everywhere, disables workers.dev and preview URLs, and has no automatic deploy job.
+The intended Cloudflare zone is **jasculture.online**. Choose the canonical hostname (apex `jasculture.online` or `www.jasculture.online`) and redirect the other one to it. Confirm control of the zone and inventory its existing records before any change. The domain stays out of source files: it is supplied only through the production `PUBLIC_ORIGIN` setting (for example `https://jasculture.online`) and a Custom Domain on the production Worker. There is no hostname binding in this project.
 
-The owner must approve the production configuration, publication and live order collection before those actions. Do not put credentials in a commit, browser variable, screenshot or issue.
+**Status, 2026-12-21:** the owner approved publishing the demo. `jas-storefront-production` serves it at the apex domain with `ORDER_MODE=demo`, no database, no cron job and `noindex`. No remote D1 database or outbound notification service was provisioned. The checked-in configuration sets demo mode everywhere, disables workers.dev and preview URLs, and has no automatic deploy job. To publish an approved update, build and pass the hostname on the command line:
+
+```sh
+npm run check
+npx wrangler deploy --env production --domain jasculture.online
+```
+
+The owner must approve the production configuration and live order collection before those actions. Do not put credentials in a commit, browser variable, screenshot or issue.
 
 ## GitHub and protected preview
 
@@ -23,7 +30,7 @@ The owner must approve the production configuration, publication and live order 
 
 ## Production preparation after authorization
 
-Create a dedicated production D1 database. Put its identifier in the production environment in place of `REPLACE_AFTER_APPROVAL`. Never substitute a real ID into the local binding. Review the SQL and take a backup before remote migrations. Run the following only after authorization and review the pending list before applying it.
+Create a dedicated production D1 database. Uncomment `d1_databases` and `triggers` in the `production` environment of `wrangler.jsonc`: the demo runs without them. Put the database identifier in the production environment in place of `REPLACE_AFTER_APPROVAL`. Never substitute a real ID into the local binding. Review the SQL and take a backup before remote migrations. Run the following only after authorization and review the pending list before applying it.
 
 ```sh
 npx wrangler d1 migrations list DB --env production --remote
@@ -54,7 +61,7 @@ Validate the approved catalog as a private build input to `npm run build` along 
 3. Attach the hostname to `jas-storefront-production` in **Workers & Pages → jas-storefront-production → Settings → Domains & Routes → Add → Custom domain**. A dashboard binding keeps the domain out of the public repository. If the owner prefers configuration in code, add `"routes": [{ "pattern": "jasculture.online", "custom_domain": true }]` to the `production` environment in `wrangler.jsonc` in the approved release commit.
 4. Set `PUBLIC_ORIGIN` for production to the exact canonical origin, for example `https://jasculture.online`, with no path or trailing slash. Add a Redirect Rule that sends the other hostname (`www` or apex) to the canonical origin with a 301.
 5. Add a Cloudflare Access application for `jasculture.online/staff*` and `jasculture.online/api/staff*` before any live order setting is entered.
-6. Verify `https://jasculture.online/api/health` reports `demo`, a `POST /api/order-requests` is refused, `/staff` returns 401 without Access, deep links such as `/shop` and `/order/obsidian?color=chalk` load, and the pages still send `noindex` until the policies are approved.
+6. Verify `https://jasculture.online/api/health` reports `demo`, a `POST /api/order-requests` is refused, `/staff` returns 401 without Access, deep links such as `/shop` and `/order/mens-hoodie?color=black` load, and the pages still send `noindex` until the policies are approved.
 
 ## Cutover and rollback
 

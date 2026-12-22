@@ -1,6 +1,6 @@
 # jas-website
 
-JAS 001 is an interactive showroom for one oversized pullover. Three chapters open in Obsidian, Chalk and Ash. Each chapter can show all eight colors. The customer can preview a request without entering Shop.
+The JAS showroom opens on one hoodie under a bright lamp. As the visitor scrolls, the hoodie settles onto a podium, the lamp dims, it turns slowly, and a four-part story plays beside it. Moving the cursor near the hoodie (or tapping it on a phone) stops the turn, zooms in, brightens the lamp and opens a panel. The panel switches between the men’s and women’s fit, changes color, shows the front, side, back or logo, and links to an order request.
 
 **This checkout runs in demo mode.** Use synthetic details only. The form validates in memory and displays a simulated receipt. The demo API refuses order writes. There are no payment fields, production credentials, real destinations, confirmed prices or stock promises.
 
@@ -19,14 +19,14 @@ Open [the local Worker](http://127.0.0.1:8787). This one command builds the Vite
 
 | Destination | What to try |
 | --- | --- |
-| `/` | Scroll, drag horizontally, change colors, inspect a detail or switch to List view. Use the counter for direct navigation. |
-| `/#hoodie-001-chalk` | Open the second chapter. The other anchors end in `001-obsidian` and `001-ash`. |
+| `/` | Scroll through the hero and the four chapters. Move the cursor onto the hoodie, drag to turn it, and use the panel. Keep scrolling: the hoodie is folded and boxed, and the order form appears on the shipping label. |
+| `/#fits` | Open the third chapter. The anchors are `origin`, `fleece`, `fits` and `yours`. |
 | `/shop` | Play the original sketch, replay it and return to the same selection. |
-| `/order/obsidian?color=chalk` | Pick M. XL is deliberately unavailable in this fixture. Try a synthetic delivery, edit the review, then simulate submission. |
+| `/order/mens-hoodie?color=white` | Pick M. XL is deliberately unavailable for men’s and women’s White in this fixture. Try a synthetic delivery, edit the review, then simulate submission. |
 | `/privacy`, `/delivery-returns` | Review draft policies. |
 | `/staff`, `/staff/<id>` | Access-controlled queue and detail. An unsigned request receives 401, including in demo. |
 
-An exact preset HEX match resolves to a catalog color. Other values are preview-only. In list mode, reduced motion, very short windows, graphics failure or constrained networking, use the supplied static views. A custom shade remains unsellable. Choose one of the presets for a matching poster.
+Reduced motion stops the automatic turn and jumps between poses instead of easing. If 3D is unavailable, the stage shows a rendered still of the current fit, color and view.
 
 ## Verification
 
@@ -47,16 +47,18 @@ npx wrangler deploy --env production --dry-run
 
 ## Architecture and media
 
-React, TypeScript and Vite provide the UI. A small History API router handles direct links and Back. Three.js and GLTFLoader are deferred. The scroll calculations and fabric bindings come from the kit. The shader adapts the Color Studio's lighting, vertex occlusion, grain and logo contrast. The turntable movie informed the podium and rotation. All customer-facing English strings are grouped in `shared/copy.ts`, with product data in the catalog.
+React, TypeScript and Vite provide the UI. A small History API router handles direct links and Back. The Three.js stage in `src/showroom/engine.ts` loads on demand: a spot lamp, rim and fill lights, a room environment, soft shadows and a podium. React writes the wanted pose (scale, offset, lamp, spin, yaw, logo close-up, podium) and the stage eases toward it every frame. The scroll story is the pure `storyAt` function in `shared/collection.mjs`. All customer-facing English strings are in `shared/copy.ts`; the story copy there is a draft for the owner.
 
-- The runtime uses `public/assets/models/JAS_001_Obsidian.glb`, 24 WebPs in `public/assets/posters`, both JAS wordmarks and `public/assets/brand/JAS_Hoodie_Sketch.svg`. The original art and model are prototypes, including the lettering.
-- The build creates a lossless Brotli model for clients that support it. The optional movement index references vertices from the same model. The viewer checks its source digest and restores full detail at rest. A missing or outdated index falls back to the original geometry.
-- The initial render uses the 26,146-byte Obsidian front WebP. The static collection uses actual front, side and back posters. Inter is served locally. The original ZIP, Blender project, generator, MP4, offline studio, owner inputs and fixtures stay out of the public build.
+- Models come from the `JAS 3d hoodie` folder. The men’s fit ships one GLB per color (about 350 KB each). The women’s fit ships only its white GLB (about 4 MB, 2.4 MB with Brotli). The stage sets its fabric, trim and logo colors, so each women’s color needs no further download. The chest logo is its own print layer (`JAS_Logo`) in every model.
+- The men’s base model is “Casual Zipped Hoodie” by itsgreggg on Sketchfab, licensed CC BY 4.0. The site shows that credit under the story. The licence for the women’s Style3D source model is not recorded here; confirm it before launch.
+- `npx tsx scripts/posters.ts` (with `CHROMIUM_PATH` set) renders transparent front, side and back WebP stills of every catalog color with the same stage, through `tools/posters.html`. They serve as the no-3D fallback and on the order page. Re-run it after changing a model or color.
+- `src/showroom/fold.js` is a copy of `web/fold.js` from the `JAS 3d hoodie` folder. Copy it again after changing the fold there. `box.ts` builds the box, tape and printed label, and `label.ts` pins the HTML order form to that label.
+- The build writes a Brotli copy of each model for clients that accept it. Inter is served locally. The kit, the 3D hoodie source folder, owner inputs and fixtures stay out of the public build.
 - The Worker handles static requests, catalog projection, validation, persistence, staff authorization and alerts. The shared Zod schema and server catalog govern eligibility. The local browser holds form details only in memory. Reload clears the draft and never automatically resubmits it.
 
 ## Add a garment
 
 1. Assign a unique product ID, URL slug, name, cut, description and a revision. Use the shape in `shared/catalog.demo.json` for development. Supply `chartCm` as rows with `size`, `width`, `length` in centimeters. Confirm how width and length are measured before publishing them.
-2. Add a GLB under `public/assets/models/` with +Y up, +Z front, vertex occlusion and the same material prefixes. Keep the wrap, winding, normals, cords and logo correct. Check the result under both backgrounds. The extra motion index targets the original 001 model. A new model uses full geometry unless an index is explicitly added.
-3. Provide unique six-digit uppercase HEX values, color IDs and three transparent posters per color. Assign a unique SKU to each size, availability, approval and integer minor-unit prices in one supported ISO currency per product. Add chapter references and bump the revision whenever a product, size or price changes.
+2. Add a GLB under `public/assets/models/` with +Y up and +Z front. Set `fit` on the product, `model` on the product and optionally on each color, and add the chest-logo position for a new fit in `src/showroom/engine.ts`. A model recolored in the browser needs its colorway in the `fabrics` table there.
+3. Provide unique six-digit uppercase HEX values and color IDs, then run the poster script for three transparent posters per color. Assign a unique SKU to each size, availability, approval and integer minor-unit prices in one supported ISO currency per product. Add chapter references and bump the revision whenever a product, size or price changes.
 4. Update the catalog and visual fixture assertions for the new release. Check the first, middle, last and empty collection, direct links, color matching and order snapshots. Run the full suite. Archived order snapshots must remain readable after catalog changes.

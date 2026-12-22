@@ -32,15 +32,16 @@
       "workers_dev": false,
       "preview_urls": false,
       "vars": { "ORDER_MODE": "demo" },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "jas-production",
-          "database_id": "REPLACE_AFTER_APPROVAL",
-          "migrations_dir": "migrations",
-        },
-      ],
-      "triggers": { "crons": ["* * * * *"] },
+      // Live orders only, after approval. Demo mode needs neither.
+      // "d1_databases": [
+      //   {
+      //     "binding": "DB",
+      //     "database_name": "jas-production",
+      //     "database_id": "REPLACE_AFTER_APPROVAL",
+      //     "migrations_dir": "migrations",
+      //   },
+      // ],
+      // "triggers": { "crons": ["* * * * *"] },
     },
   },
 }

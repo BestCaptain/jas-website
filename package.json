@@ -7,7 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsx scripts/catalog.ts && vite build && tsx scripts/compress.ts && tsx scripts/motion.ts",
+    "build": "tsx scripts/catalog.ts && vite build && tsx scripts/compress.ts",
     "dev": "npm run build && wrangler dev --local --port 8787",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "lint": "eslint src shared worker tests scripts",

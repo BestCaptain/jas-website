@@ -4,11 +4,21 @@ import { submit } from './orders'
 import { notify } from './notifications'
 import { queue } from './staff'
 
+const local = new Set(['localhost', '127.0.0.1', '[::1]'])
+
 export async function handle(req: Request, env: Env, ctx: ExecutionContext, adapters?: Services) {
   try {
     const url = new URL(req.url),
       path = url.pathname,
       method = req.method
+    // Visitors always get the encrypted site. Local addresses have no certificate.
+    if (url.protocol === 'http:' && !local.has(url.hostname)) {
+      url.protocol = 'https:'
+      return new Response(null, {
+        status: 308,
+        headers: { Location: url.href, 'Cache-Control': 'no-store' },
+      })
+    }
     const internal =
       path === '/staff' ||
       path.startsWith('/staff/') ||

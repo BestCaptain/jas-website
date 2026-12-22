@@ -11,7 +11,10 @@ if (process.env.LIVE_CATALOG)
   )
 for (const store of stores) {
   for (const p of store.products) {
-    for (const path of [p.model, ...p.colors.flatMap((c) => Object.values(c.posters))])
+    for (const path of [
+      p.model,
+      ...p.colors.flatMap((c) => [c.model ?? p.model, ...Object.values(c.posters)]),
+    ])
       if (!existsSync('public' + path)) throw Error('Missing ' + path)
   }
   console.log('Verified media and SKUs for', store.revision)

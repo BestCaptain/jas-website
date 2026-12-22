@@ -1,47 +1,55 @@
 {
-  "revision": "demo-001",
+  "revision": "demo-002",
   "demo": true,
   "chapters": [
     {
-      "productId": "JAS-001",
-      "colorId": "obsidian",
-      "slug": "001-obsidian"
+      "productId": "JAS-M01",
+      "colorId": "black",
+      "slug": "origin"
     },
     {
-      "productId": "JAS-001",
-      "colorId": "chalk",
-      "slug": "001-chalk"
+      "productId": "JAS-W01",
+      "colorId": "white",
+      "slug": "fleece"
     },
     {
-      "productId": "JAS-001",
-      "colorId": "ash",
-      "slug": "001-ash"
+      "productId": "JAS-W01",
+      "colorId": "pink",
+      "slug": "fits"
+    },
+    {
+      "productId": "JAS-M01",
+      "colorId": "red",
+      "slug": "yours"
     }
   ],
   "products": [
     {
-      "id": "JAS-001",
-      "slug": "obsidian",
-      "name": "Obsidian",
-      "cut": "Oversized pullover hoodie",
+      "id": "JAS-M01",
+      "slug": "mens-hoodie",
+      "fit": "men",
+      "name": "Men’s Hoodie",
+      "cut": "Zip-up hoodie",
+      "description": "Full-zip hood, ribbed cuffs and hem, and a relaxed body. The JAS mark sits on the left chest.",
       "demo": true,
       "approved": false,
-      "model": "/assets/models/JAS_001_Obsidian.glb",
+      "model": "/assets/models/male-hoodie-white.glb",
       "chartCm": null,
       "colors": [
         {
-          "id": "obsidian",
-          "name": "Obsidian",
-          "hex": "#242529",
+          "id": "white",
+          "name": "White",
+          "hex": "#F0F0ED",
           "approved": false,
+          "model": "/assets/models/male-hoodie-white.glb",
           "posters": {
-            "front": "/assets/posters/obsidian-front.webp",
-            "side": "/assets/posters/obsidian-side.webp",
-            "back": "/assets/posters/obsidian-back.webp"
+            "front": "/assets/posters/men-white-front.webp",
+            "side": "/assets/posters/men-white-side.webp",
+            "back": "/assets/posters/men-white-back.webp"
           },
           "variants": [
             {
-              "sku": "DEMO-001-OBSIDIAN-S",
+              "sku": "DEMO-M01-WHITE-S",
               "size": "S",
               "available": true,
               "approved": false,
@@ -49,7 +57,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-OBSIDIAN-M",
+              "sku": "DEMO-M01-WHITE-M",
               "size": "M",
               "available": true,
               "approved": false,
@@ -57,7 +65,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-OBSIDIAN-L",
+              "sku": "DEMO-M01-WHITE-L",
               "size": "L",
               "available": true,
               "approved": false,
@@ -65,52 +73,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-OBSIDIAN-XL",
-              "size": "XL",
-              "available": true,
-              "approved": false,
-              "minorUnits": null,
-              "currency": null
-            }
-          ]
-        },
-        {
-          "id": "chalk",
-          "name": "Chalk",
-          "hex": "#F4F1EA",
-          "approved": false,
-          "posters": {
-            "front": "/assets/posters/chalk-front.webp",
-            "side": "/assets/posters/chalk-side.webp",
-            "back": "/assets/posters/chalk-back.webp"
-          },
-          "variants": [
-            {
-              "sku": "DEMO-001-CHALK-S",
-              "size": "S",
-              "available": true,
-              "approved": false,
-              "minorUnits": null,
-              "currency": null
-            },
-            {
-              "sku": "DEMO-001-CHALK-M",
-              "size": "M",
-              "available": true,
-              "approved": false,
-              "minorUnits": null,
-              "currency": null
-            },
-            {
-              "sku": "DEMO-001-CHALK-L",
-              "size": "L",
-              "available": true,
-              "approved": false,
-              "minorUnits": null,
-              "currency": null
-            },
-            {
-              "sku": "DEMO-001-CHALK-XL",
+              "sku": "DEMO-M01-WHITE-XL",
               "size": "XL",
               "available": false,
               "approved": false,
@@ -120,18 +83,19 @@
           ]
         },
         {
-          "id": "ash",
-          "name": "Ash",
-          "hex": "#969692",
+          "id": "black",
+          "name": "Black",
+          "hex": "#1F1F21",
           "approved": false,
+          "model": "/assets/models/male-hoodie-black.glb",
           "posters": {
-            "front": "/assets/posters/ash-front.webp",
-            "side": "/assets/posters/ash-side.webp",
-            "back": "/assets/posters/ash-back.webp"
+            "front": "/assets/posters/men-black-front.webp",
+            "side": "/assets/posters/men-black-side.webp",
+            "back": "/assets/posters/men-black-back.webp"
           },
           "variants": [
             {
-              "sku": "DEMO-001-ASH-S",
+              "sku": "DEMO-M01-BLACK-S",
               "size": "S",
               "available": true,
               "approved": false,
@@ -139,7 +103,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-ASH-M",
+              "sku": "DEMO-M01-BLACK-M",
               "size": "M",
               "available": true,
               "approved": false,
@@ -147,7 +111,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-ASH-L",
+              "sku": "DEMO-M01-BLACK-L",
               "size": "L",
               "available": true,
               "approved": false,
@@ -155,7 +119,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-ASH-XL",
+              "sku": "DEMO-M01-BLACK-XL",
               "size": "XL",
               "available": true,
               "approved": false,
@@ -165,18 +129,19 @@
           ]
         },
         {
-          "id": "sand",
-          "name": "Sand",
-          "hex": "#CEB99C",
+          "id": "obsidian",
+          "name": "Obsidian",
+          "hex": "#151922",
           "approved": false,
+          "model": "/assets/models/male-hoodie-obsidian.glb",
           "posters": {
-            "front": "/assets/posters/sand-front.webp",
-            "side": "/assets/posters/sand-side.webp",
-            "back": "/assets/posters/sand-back.webp"
+            "front": "/assets/posters/men-obsidian-front.webp",
+            "side": "/assets/posters/men-obsidian-side.webp",
+            "back": "/assets/posters/men-obsidian-back.webp"
           },
           "variants": [
             {
-              "sku": "DEMO-001-SAND-S",
+              "sku": "DEMO-M01-OBSIDIAN-S",
               "size": "S",
               "available": true,
               "approved": false,
@@ -184,7 +149,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-SAND-M",
+              "sku": "DEMO-M01-OBSIDIAN-M",
               "size": "M",
               "available": true,
               "approved": false,
@@ -192,7 +157,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-SAND-L",
+              "sku": "DEMO-M01-OBSIDIAN-L",
               "size": "L",
               "available": true,
               "approved": false,
@@ -200,7 +165,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-SAND-XL",
+              "sku": "DEMO-M01-OBSIDIAN-XL",
               "size": "XL",
               "available": true,
               "approved": false,
@@ -210,18 +175,19 @@
           ]
         },
         {
-          "id": "pine",
-          "name": "Pine",
-          "hex": "#344D42",
+          "id": "red",
+          "name": "Red",
+          "hex": "#A8262C",
           "approved": false,
+          "model": "/assets/models/male-hoodie-red.glb",
           "posters": {
-            "front": "/assets/posters/pine-front.webp",
-            "side": "/assets/posters/pine-side.webp",
-            "back": "/assets/posters/pine-back.webp"
+            "front": "/assets/posters/men-red-front.webp",
+            "side": "/assets/posters/men-red-side.webp",
+            "back": "/assets/posters/men-red-back.webp"
           },
           "variants": [
             {
-              "sku": "DEMO-001-PINE-S",
+              "sku": "DEMO-M01-RED-S",
               "size": "S",
               "available": true,
               "approved": false,
@@ -229,7 +195,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-PINE-M",
+              "sku": "DEMO-M01-RED-M",
               "size": "M",
               "available": true,
               "approved": false,
@@ -237,7 +203,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-PINE-L",
+              "sku": "DEMO-M01-RED-L",
               "size": "L",
               "available": true,
               "approved": false,
@@ -245,7 +211,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-PINE-XL",
+              "sku": "DEMO-M01-RED-XL",
               "size": "XL",
               "available": true,
               "approved": false,
@@ -255,18 +221,19 @@
           ]
         },
         {
-          "id": "ink",
-          "name": "Ink",
-          "hex": "#243657",
+          "id": "grey",
+          "name": "Grey",
+          "hex": "#A9AAAD",
           "approved": false,
+          "model": "/assets/models/male-hoodie-grey.glb",
           "posters": {
-            "front": "/assets/posters/ink-front.webp",
-            "side": "/assets/posters/ink-side.webp",
-            "back": "/assets/posters/ink-back.webp"
+            "front": "/assets/posters/men-grey-front.webp",
+            "side": "/assets/posters/men-grey-side.webp",
+            "back": "/assets/posters/men-grey-back.webp"
           },
           "variants": [
             {
-              "sku": "DEMO-001-INK-S",
+              "sku": "DEMO-M01-GREY-S",
               "size": "S",
               "available": true,
               "approved": false,
@@ -274,7 +241,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-INK-M",
+              "sku": "DEMO-M01-GREY-M",
               "size": "M",
               "available": true,
               "approved": false,
@@ -282,7 +249,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-INK-L",
+              "sku": "DEMO-M01-GREY-L",
               "size": "L",
               "available": true,
               "approved": false,
@@ -290,7 +257,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-INK-XL",
+              "sku": "DEMO-M01-GREY-XL",
               "size": "XL",
               "available": true,
               "approved": false,
@@ -300,18 +267,19 @@
           ]
         },
         {
-          "id": "oxblood",
-          "name": "Oxblood",
-          "hex": "#752836",
+          "id": "purple",
+          "name": "Purple",
+          "hex": "#6A3FA8",
           "approved": false,
+          "model": "/assets/models/male-hoodie-purple.glb",
           "posters": {
-            "front": "/assets/posters/oxblood-front.webp",
-            "side": "/assets/posters/oxblood-side.webp",
-            "back": "/assets/posters/oxblood-back.webp"
+            "front": "/assets/posters/men-purple-front.webp",
+            "side": "/assets/posters/men-purple-side.webp",
+            "back": "/assets/posters/men-purple-back.webp"
           },
           "variants": [
             {
-              "sku": "DEMO-001-OXBLOOD-S",
+              "sku": "DEMO-M01-PURPLE-S",
               "size": "S",
               "available": true,
               "approved": false,
@@ -319,7 +287,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-OXBLOOD-M",
+              "sku": "DEMO-M01-PURPLE-M",
               "size": "M",
               "available": true,
               "approved": false,
@@ -327,7 +295,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-OXBLOOD-L",
+              "sku": "DEMO-M01-PURPLE-L",
               "size": "L",
               "available": true,
               "approved": false,
@@ -335,7 +303,113 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-OXBLOOD-XL",
+              "sku": "DEMO-M01-PURPLE-XL",
+              "size": "XL",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JAS-W01",
+      "slug": "womens-hoodie",
+      "fit": "women",
+      "name": "Women’s Hoodie",
+      "cut": "Cinched drawstring hoodie",
+      "description": "Drawcord hood with metal eyelets, a cinched drawcord waist and ribbed cuffs. The JAS mark sits on the left chest.",
+      "demo": true,
+      "approved": false,
+      "model": "/assets/models/female-hoodie-white.glb",
+      "chartCm": null,
+      "colors": [
+        {
+          "id": "white",
+          "name": "White",
+          "hex": "#F0F0ED",
+          "approved": false,
+          "model": "/assets/models/female-hoodie-white.glb",
+          "posters": {
+            "front": "/assets/posters/women-white-front.webp",
+            "side": "/assets/posters/women-white-side.webp",
+            "back": "/assets/posters/women-white-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-W01-WHITE-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-WHITE-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-WHITE-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-WHITE-XL",
+              "size": "XL",
+              "available": false,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        },
+        {
+          "id": "black",
+          "name": "Black",
+          "hex": "#1F1F21",
+          "approved": false,
+          "model": "/assets/models/female-hoodie-white.glb",
+          "posters": {
+            "front": "/assets/posters/women-black-front.webp",
+            "side": "/assets/posters/women-black-side.webp",
+            "back": "/assets/posters/women-black-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-W01-BLACK-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-BLACK-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-BLACK-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-BLACK-XL",
               "size": "XL",
               "available": true,
               "approved": false,
@@ -345,18 +419,19 @@
           ]
         },
         {
-          "id": "clay",
-          "name": "Clay",
-          "hex": "#B9694D",
+          "id": "obsidian",
+          "name": "Obsidian",
+          "hex": "#151922",
           "approved": false,
+          "model": "/assets/models/female-hoodie-white.glb",
           "posters": {
-            "front": "/assets/posters/clay-front.webp",
-            "side": "/assets/posters/clay-side.webp",
-            "back": "/assets/posters/clay-back.webp"
+            "front": "/assets/posters/women-obsidian-front.webp",
+            "side": "/assets/posters/women-obsidian-side.webp",
+            "back": "/assets/posters/women-obsidian-back.webp"
           },
           "variants": [
             {
-              "sku": "DEMO-001-CLAY-S",
+              "sku": "DEMO-W01-OBSIDIAN-S",
               "size": "S",
               "available": true,
               "approved": false,
@@ -364,7 +439,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-CLAY-M",
+              "sku": "DEMO-W01-OBSIDIAN-M",
               "size": "M",
               "available": true,
               "approved": false,
@@ -372,7 +447,7 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-CLAY-L",
+              "sku": "DEMO-W01-OBSIDIAN-L",
               "size": "L",
               "available": true,
               "approved": false,
@@ -380,7 +455,191 @@
               "currency": null
             },
             {
-              "sku": "DEMO-001-CLAY-XL",
+              "sku": "DEMO-W01-OBSIDIAN-XL",
+              "size": "XL",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        },
+        {
+          "id": "red",
+          "name": "Red",
+          "hex": "#A8262C",
+          "approved": false,
+          "model": "/assets/models/female-hoodie-white.glb",
+          "posters": {
+            "front": "/assets/posters/women-red-front.webp",
+            "side": "/assets/posters/women-red-side.webp",
+            "back": "/assets/posters/women-red-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-W01-RED-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-RED-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-RED-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-RED-XL",
+              "size": "XL",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        },
+        {
+          "id": "grey",
+          "name": "Grey",
+          "hex": "#A9AAAD",
+          "approved": false,
+          "model": "/assets/models/female-hoodie-white.glb",
+          "posters": {
+            "front": "/assets/posters/women-grey-front.webp",
+            "side": "/assets/posters/women-grey-side.webp",
+            "back": "/assets/posters/women-grey-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-W01-GREY-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-GREY-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-GREY-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-GREY-XL",
+              "size": "XL",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        },
+        {
+          "id": "pink",
+          "name": "Pink",
+          "hex": "#EAB9C8",
+          "approved": false,
+          "model": "/assets/models/female-hoodie-white.glb",
+          "posters": {
+            "front": "/assets/posters/women-pink-front.webp",
+            "side": "/assets/posters/women-pink-side.webp",
+            "back": "/assets/posters/women-pink-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-W01-PINK-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-PINK-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-PINK-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-PINK-XL",
+              "size": "XL",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            }
+          ]
+        },
+        {
+          "id": "purple",
+          "name": "Purple",
+          "hex": "#6A3FA8",
+          "approved": false,
+          "model": "/assets/models/female-hoodie-white.glb",
+          "posters": {
+            "front": "/assets/posters/women-purple-front.webp",
+            "side": "/assets/posters/women-purple-side.webp",
+            "back": "/assets/posters/women-purple-back.webp"
+          },
+          "variants": [
+            {
+              "sku": "DEMO-W01-PURPLE-S",
+              "size": "S",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-PURPLE-M",
+              "size": "M",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-PURPLE-L",
+              "size": "L",
+              "available": true,
+              "approved": false,
+              "minorUnits": null,
+              "currency": null
+            },
+            {
+              "sku": "DEMO-W01-PURPLE-XL",
               "size": "XL",
               "available": true,
               "approved": false,

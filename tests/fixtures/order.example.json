@@ -1,6 +1,6 @@
 {
-  "productId": "JAS-001", "sku": "DEMO-001-CHALK-M", "colorId": "chalk", "size": "M",
-  "revision": "demo-001", "quantity": 1,
+  "productId": "JAS-W01", "sku": "DEMO-W01-WHITE-M", "colorId": "white", "size": "M",
+  "revision": "demo-002", "quantity": 1,
   "contact": { "fullName": "Demo Customer", "email": "example@example.invalid", "phone": "+12025550145" },
   "delivery": { "countryCode": "US", "region": "DC", "city": "Washington", "district": "", "line1": "100 Example Street", "line2": "Unit 3", "postalCode": "20001", "instructions": "" }
 }

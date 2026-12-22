@@ -1,40 +1,28 @@
-import { useState, useRef, useEffect, useLayoutEffect } from 'react'
-import { ArrowUp, ArrowDown, List, Box, Mouse } from 'lucide-react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Mouse, Hand, SlidersHorizontal } from 'lucide-react'
 import { t } from '../../shared/copy'
-import { colorOf, label, type Store, type View } from '../../shared/catalog'
-import { sceneAt, tint } from '../../shared/collection.mjs'
-import { Header, Footer, Modal, Poster, dark, two, useMedia } from '../ui'
-import { Controls, Views } from '../collection/Controls'
-import { Still, Stage, Inspect, type FrameDraw } from '../collection/Stage'
-const targets = { front: 0, side: 0.22, back: 0.38 }
-const connection = (
-  navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
-).connection
-type Memory = { offset: number; hexes: string[]; list: boolean; angles: View[] }
-function initial(store: Store) {
-  const hash = location.hash.slice(1)
-  const index = Math.max(
-    0,
-    store.chapters.findIndex((a) => 'hoodie-' + a.slug === hash),
-  )
-  const saved = history.state?.collection as Memory | undefined
-  const hexes = store.chapters.map((a, i) => {
-    const p = store.products.find((p) => p.id === a.productId)!
-    const hex = saved?.hexes?.[i]
-    return hex && /^#[a-f\d]{6}$/i.test(hex)
-      ? tint(hex).hex
-      : p.colors.find((c) => c.id === a.colorId)!.hex
-  })
-  const prior = Math.min(saved?.offset ?? 0, store.chapters.length)
-  const matches = sceneAt(prior, 1, store.chapters.length)?.active === index
-  return {
-    offset: hash && !matches ? index : prior,
-    hexes,
-    list: saved?.list ?? !!(connection?.saveData || connection?.effectiveType?.includes('2g')),
-    angles: store.chapters.map((_, i) => saved?.angles?.[i] ?? ('front' as View)),
-  }
-}
-export function Collection({ store }: { store: Store }) {
+import { modelOf, type Angle, type Store } from '../../shared/catalog'
+import { storyAt, LEAD } from '../../shared/collection.mjs'
+import { Header, Footer, useMedia } from '../ui'
+import { Panel } from '../showroom/Panel'
+import { bars, pin, SIDE, type Quad } from '../showroom/label'
+import type { Engine, Bounds } from '../showroom/engine'
+import '../showroom/showroom.css'
+
+// The order steps load with the finale, from the same chunk as the order page.
+const Checkout = lazy(() => import('./Order').then((m) => ({ default: m.Checkout })))
+
+type Story = NonNullable<ReturnType<typeof storyAt>>
+type Choice = { productId: string; colorId: string }
+type Memory = { offset: number; choice: Choice | null }
+// Seconds to play the packing after pressing Order.
+const PLAY = 7
+const yaws: Record<Angle, number> = { front: 0, side: 90, back: 180, logo: 0 }
+const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(v, max))
+const turnTo = (from: number, to: number) => from + (((((to - from) % 360) + 540) % 360) - 180)
+
+type Props = { store: Store; setStore: (s: Store) => void }
+export function Collection({ store, setStore }: Props) {
   if (!store.chapters.length)
     return (
       <>
@@ -46,175 +34,426 @@ export function Collection({ store }: { store: Store }) {
         </main>
       </>
     )
-  return <Showroom store={store} />
+  return <Showroom store={store} setStore={setStore} />
 }
-function Showroom({ store }: { store: Store }) {
+
+function Showroom({ store, setStore }: Props) {
   const { chapters } = store,
     n = chapters.length
-  const [start] = useState(() => initial(store))
-  const offset = useRef(start.offset),
-    length = useRef(1),
-    track = useRef<HTMLDivElement>(null)
-  const frame = useRef(sceneAt(start.offset, 1, n)!)
-  const [active, activate] = useState(frame.current.active)
-  const [hexes, setHex] = useState(start.hexes)
-  const [angles, setAngles] = useState<View[]>(start.angles)
-  const [list, setList] = useState(start.list)
-  const [failed, fail] = useState(false)
-  const [modal, show] = useState<'index' | 'inspect' | null>(null)
-  const [manual, setManual] = useState(false)
-  const [moved, move] = useState(!!start.offset)
-  const [, repaint] = useState(0)
+  const saved = history.state?.collection as Memory | undefined
+  const valid = (c?: Choice | null) =>
+    !!c && !!store.products.find((p) => p.id === c.productId)?.colors.some((k) => k.id === c.colorId)
+  const [choice, setChoice] = useState<Choice | null>(valid(saved?.choice) ? saved!.choice : null)
+  const [active, setActive] = useState(0)
+  const [hero, setHero] = useState(true)
+  const [focus, setFocus] = useState(false)
+  const [angle, setAngle] = useState<Angle | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const [packing, setPacking] = useState(false)
+  const [near, setNear] = useState(false)
+  const [boxed, setBoxed] = useState(false)
   const reduce = useMedia('(prefers-reduced-motion: reduce)')
-  const short = useMedia('(max-height: 639px), (max-width: 339px)')
-  const [large, largeText] = useState(false)
-  useLayoutEffect(() => {
-    const probe = document.createElement('span')
-    probe.style.cssText =
-      'position:absolute;visibility:hidden;width:1rem;height:1px;top:0;pointer-events:none'
-    document.body.appendChild(probe)
-    const observe = new ResizeObserver(() => largeText(probe.getBoundingClientRect().width > 20))
-    observe.observe(probe)
-    return () => {
-      observe.disconnect()
-      probe.remove()
-    }
-  }, [])
-  const stacked = reduce || failed || list || short || large
-  const draw = useRef<FrameDraw>(() => {})
-  const looks = chapters.map((a, i) => ({
-    hex: hexes[i],
-    p: store.products.find((p) => p.id === a.productId)!,
-  }))
-  const { p, hex } = looks[active]
-  const color = colorOf(p, hex)
-  const save = useRef(() => {})
-  save.current = () => {
-    if (location.pathname !== '/') return
-    const url = offset.current === 0 ? '/' : '/#hoodie-' + chapters[frame.current.active].slug
-    history.replaceState(
-      { ...history.state, collection: { offset: offset.current, list, hexes, angles } },
-      '',
-      url,
-    )
-  }
-  function jump(index: number, view: View = 'front', animate = false) {
-    show(null)
-    setManual(false)
-    move(true)
-    if (stacked) {
-      const elements = track.current!.querySelectorAll<HTMLElement>('.stackItem')
-      window.scrollTo(0, index === 0 ? 0 : elements[index].offsetTop)
+  const hover = useMedia('(hover: hover) and (pointer: fine)')
+  const wide = useMedia('(min-width: 901px), (orientation: landscape) and (max-height: 560px)')
+
+  const canvas = useRef<HTMLCanvasElement>(null),
+    scene = useRef<HTMLDivElement>(null),
+    grab = useRef<HTMLDivElement>(null),
+    texts = useRef<HTMLDivElement>(null),
+    heroText = useRef<HTMLDivElement>(null),
+    finale = useRef<HTMLDivElement>(null),
+    track = useRef<HTMLElement>(null),
+    stage = useRef<HTMLDivElement>(null),
+    card = useRef<HTMLDivElement>(null),
+    // The viewport the story is laid out for. See size().
+    view = useRef({ w: innerWidth, h: innerHeight }),
+    playing = useRef(0),
+    engine = useRef<Engine | null>(null),
+    bounds = useRef<Bounds>({
+      x: innerWidth / 2,
+      y: innerHeight / 2,
+      r: 200,
+      light: 1,
+      pack: 0,
+      label: null,
+    }),
+    story = useRef<Story>(storyAt(scrollY, view.current.h, n)!),
+    base = useRef(0),
+    pointer = useRef({ x: 0, y: 0 }),
+    drag = useRef<{
+      x: number
+      y: number
+      yaw: number
+      pitch: number
+      id: number
+      moved: boolean
+    } | null>(null),
+    leave = useRef(0),
+    pitch = useRef(0)
+
+  const chapter = chapters[active]
+  const current = choice ?? { productId: chapter.productId, colorId: chapter.colorId }
+  const p = store.products.find((x) => x.id === current.productId)!
+  const c = p.colors.find((x) => x.id === current.colorId)!
+
+  // Pose the hoodie from scroll, focus and pointer. Runs on every input.
+  const pose = useRef(() => {})
+  pose.current = () => {
+    const e = engine.current?.want,
+      s = story.current
+    if (!e) return
+    const settle = 1 - s.hero
+    e.url = modelOf(p, c)
+    e.fit = p.fit
+    e.color = c.id
+    e.logo = focus && angle === 'logo'
+    e.scale = s.scale
+    e.zoom = focus && wide ? 1.16 : 1
+    // Finale: centre the stage and light the box.
+    const pk = s.pack,
+      inPack = clamp(pk / 0.15, 0, 1)
+    e.pack = pk
+    e.halo = s.hero
+    const box = card.current
+    e.form = box && { x: box.offsetLeft, y: box.offsetTop, w: box.offsetWidth, h: box.offsetHeight }
+    e.light = focus ? 1 : s.light + (0.82 - s.light) * inPack
+    e.podium = clamp(settle * 1.6, 0, 1)
+    e.x = (wide ? 0.2 * settle : 0) * (1 - inPack)
+    e.y = (wide ? 0.01 * settle : (focus ? -0.2 : -0.12) * settle) * (1 - inPack)
+    e.spin = reduce ? 0 : 14 * settle
+    if (focus) {
+      const b = bounds.current,
+        nx = clamp((pointer.current.x - b.x) / b.r, -1, 1),
+        ny = clamp((pointer.current.y - b.y) / b.r, -1, 1)
+      const follow = hover && !reduce && !drag.current && angle !== 'logo' ? 1 : 0
+      e.yaw = base.current + nx * (angle ? 14 : 38) * follow
+      e.pitch = pitch.current + ny * 7 * follow
     } else {
-      const position = (index + targets[view]) * length.current
-      window.scrollTo({
-        top: position,
-        behavior: animate && Math.abs(position - scrollY) < length.current * 1.4 ? 'smooth' : 'instant',
-      })
-      if (position === scrollY) draw.current(frame.current, true)
+      e.yaw = s.hero > 0.9 || reduce ? turnTo(engine.current!.yaw(), 0) : null
+      e.pitch = 0
     }
+    if (reduce) engine.current!.snap()
   }
+  useLayoutEffect(() => pose.current())
+
+  // Hold the order form on the label while the camera closes in. It is printed
+  // onto the box, then becomes a flat form in the same place.
+  function place(pack: number, quad: Quad | null) {
+    const el = card.current
+    if (!el) return
+    const o = clamp((pack - 0.89) / 0.06, 0, 1),
+      flat = pack > 0.985 || !quad
+    el.style.opacity = String(o)
+    el.style.visibility = o < 0.01 ? 'hidden' : 'visible'
+    const at = quad?.map((v, i) => v - (i % 2 ? el.offsetTop : el.offsetLeft)) as Quad | undefined
+    el.style.transform = (!flat && at && pin(el.offsetWidth, el.offsetHeight, at)) || 'none'
+    el.inert = pack < 0.96
+  }
+
+  function enter() {
+    if (focus) return
+    base.current = engine.current?.yaw() ?? 0
+    pitch.current = 0
+    setAngle(null)
+    setFocus(true)
+  }
+  function exit() {
+    clearTimeout(leave.current)
+    leave.current = 0
+    setFocus(false)
+    setAngle(null)
+  }
+
+  // Text, hero and chapter from the native scroll offset.
   useLayoutEffect(() => {
-    const root = track.current!
     let raf = 0,
-      timer = 0
+      timer = 0,
+      savedAt = 0,
+      lastY = scrollY
     function update() {
-      const prev = frame.current
-      if (stacked) {
-        const nodes = Array.from(root.querySelectorAll('.stackItem'))
-        const i = Math.max(
-          0,
-          nodes.findLastIndex((el) => el.getBoundingClientRect().top <= innerHeight * 0.42),
-        )
-        offset.current = i
-        frame.current = sceneAt(i, 1, n)!
-      } else {
-        const d = Math.max(0, Math.min(scrollY, n * length.current))
-        offset.current = d / length.current
-        const next = sceneAt(d, length.current, n)!
-        frame.current = next
-        draw.current(next, true)
-        if (
-          prev.wipe > 0 !== next.wipe > 0 ||
-          Math.round(prev.degrees / 90) !== Math.round(next.degrees / 90)
-        )
-          repaint((k) => k + 1)
-        setManual(false)
+      const s = storyAt(scrollY, view.current.h, n)!
+      story.current = s
+      const nodes = texts.current?.children
+      if (nodes)
+        for (let k = 0; k < nodes.length; k++) {
+          const el = nodes[k] as HTMLElement,
+            o = s.text[k]
+          el.style.opacity = String(o)
+          el.style.transform = `translateY(${(1 - o) * (s.chapter > k + 0.5 ? -24 : 24)}px)`
+          el.style.visibility = o < 0.01 ? 'hidden' : 'visible'
+        }
+      if (finale.current) {
+        // Caption once the box is sealed, gone before the label zoom.
+        const o = clamp((s.pack - 0.78) / 0.05, 0, 1) * clamp((0.9 - s.pack) / 0.03, 0, 1)
+        finale.current.style.opacity = String(o)
+        finale.current.style.visibility = o < 0.01 ? 'hidden' : 'visible'
       }
-      activate(frame.current.active)
-      if (scrollY > 5) move(true)
+      if (heroText.current) {
+        const o = clamp((s.hero - 0.45) / 0.55, 0, 1)
+        heroText.current.style.opacity = String(o)
+        heroText.current.style.visibility = o < 0.01 ? 'hidden' : 'visible'
+      }
+      // The footer pushes the finished scene up instead of covering it.
+      const lift = Math.max(0, scrollY - (s.end - view.current.h))
+      stage.current?.style.setProperty('--lift', -lift + 'px')
+      if (!engine.current) place(s.pack, null)
+      const dy = Math.abs(scrollY - lastY)
+      lastY = scrollY
+      if (!reduce && dy) engine.current?.nudge((dy / view.current.h) * 260)
+      setActive(s.active)
+      setHero(s.hero > 0.5)
+      setPacking(s.pack > 0)
+      setBoxed(s.pack > 0.955)
+      if (s.pack > 0.15) setNear(true)
+      pose.current()
+      // Save at most every 250 ms, and once more when scrolling stops.
       clearTimeout(timer)
-      timer = window.setTimeout(() => save.current(), 130)
+      if (performance.now() - savedAt > 250) save()
+      else timer = window.setTimeout(save, 150)
+    }
+    function save() {
+      savedAt = performance.now()
+      if (location.pathname !== '/') return
+      history.replaceState(
+        {
+          ...history.state,
+          collection: { offset: scrollY / view.current.h, choice: choiceRef.current },
+        },
+        '',
+        location.pathname + location.hash,
+      )
     }
     function scroll() {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(update)
     }
-    function resize() {
-      if (stacked) {
-        root.style.removeProperty('height')
-        jump(frame.current.active)
-      } else {
-        const height = root.firstElementChild!.clientHeight
-        length.current = height * (innerWidth <= 900 ? 1.1 : 1.35)
-        root.style.height = height + n * length.current + 'px'
-        window.scrollTo(0, offset.current * length.current)
-      }
+    function layout() {
+      if (track.current) track.current.style.height = storyAt(0, view.current.h, n)!.end + 'px'
+    }
+    // Phone address bars and keyboards change the height all the time. Only lay
+    // the story out again for a real change, and stay at the same moment in it.
+    function size() {
+      const v = view.current,
+        typing = !!card.current?.contains(document.activeElement)
+      if (
+        innerWidth !== v.w ||
+        (Math.abs(innerHeight - v.h) > v.h * 0.2 && !(typing && innerHeight < v.h))
+      ) {
+        const at = scrollY / v.h
+        view.current = { w: innerWidth, h: innerHeight }
+        layout()
+        window.scrollTo(0, at * innerHeight)
+      } else if (typing) document.activeElement!.scrollIntoView({ block: 'nearest' })
       update()
     }
-    const link = () => {
-      if (history.state?.collection) return
-      const i = chapters.findIndex((c) => '#hoodie-' + c.slug === location.hash)
-      jump(Math.max(0, i))
-    }
-    resize()
-    window.addEventListener('resize', resize)
+    layout()
+    const H = view.current.h
+    const k = chapters.findIndex((x) => '#' + x.slug === location.hash)
+    if (saved?.offset) window.scrollTo(0, saved.offset * H)
+    else if (k >= 0) window.scrollTo(0, (LEAD + k + 0.3) * H)
+    update()
     window.addEventListener('scroll', scroll, { passive: true })
-    window.addEventListener('hashchange', link)
-    function remember() {
-      save.current()
-    }
-    document.addEventListener('click', remember, true)
+    window.addEventListener('resize', size)
+    window.addEventListener('pagehide', save)
     return () => {
       cancelAnimationFrame(raf)
       clearTimeout(timer)
-      document.removeEventListener('click', remember, true)
-      window.removeEventListener('resize', resize)
       window.removeEventListener('scroll', scroll)
-      window.removeEventListener('hashchange', link)
+      window.removeEventListener('resize', size)
+      window.removeEventListener('pagehide', save)
     }
-  }, [stacked, n])
+  }, [n, reduce])
+  const choiceRef = useRef(choice)
+  choiceRef.current = choice
   useEffect(() => {
-    save.current()
-  }, [hexes, list, angles, active])
+    if (location.pathname !== '/') return
+    const memory: Memory = { offset: scrollY / view.current.h, choice }
+    history.replaceState({ ...history.state, collection: memory }, '', location.pathname + location.hash)
+  }, [choice])
+
+  // Start the 3D stage once.
   useEffect(() => {
-    if (n > 1 && !stacked) {
-      const img = new Image()
-      img.src = colorOf(looks[1].p, looks[1].hex)?.posters.front || ''
+    let done = false
+    const start = requestAnimationFrame(() => {
+      import('../showroom/engine')
+        .then((mod) => {
+          if (done || !canvas.current) return
+          engine.current = mod.createEngine(canvas.current, {
+            ready: () => setLoaded(true),
+            fail: () => setFailed(true),
+            frame: (b) => {
+              bounds.current = b
+              const el = scene.current,
+                g = grab.current
+              el?.style.setProperty('--light', b.light.toFixed(3))
+              place(b.pack, b.label)
+              if (g) {
+                g.style.transform = `translate(${b.x - b.r}px, ${b.y - b.r}px)`
+                g.style.width = g.style.height = b.r * 2 + 'px'
+              }
+            },
+          })
+          pose.current()
+          // Warm the cache for the other chapters and the other fit.
+          window.setTimeout(() => {
+            for (const ch of chapters) {
+              const pr = store.products.find((x) => x.id === ch.productId)!
+              mod.preload(
+                modelOf(
+                  pr,
+                  pr.colors.find((x) => x.id === ch.colorId),
+                ),
+                pr.fit,
+              )
+            }
+          }, 1500)
+        })
+        .catch(() => setFailed(true))
+    })
+    return () => {
+      done = true
+      cancelAnimationFrame(start)
+      engine.current?.dispose()
+      engine.current = null
     }
-  }, [n, stacked])
-  function choose(i: number, s: string) {
-    setHex((prev) => prev.map((v, k) => (i === k ? s : v)))
-  }
-  const black = dark(hex)
-  const angle = Math.round(frame.current.degrees / 90)
-  const view = manual ? undefined : angle % 2 ? 'side' : angle === 2 ? 'back' : 'front'
-  const mode = !(reduce || failed || short || large) && (
-    <button
-      className="mode inline"
-      aria-label={list ? t.motion : t.list}
-      onClick={() => {
-        if (!list && view) setAngles((a) => a.map((s, j) => (j === active ? view : s)))
-        setList(!list)
-      }}
-    >
-      {list ? <Box /> : <List />}
-      <span>{list ? t.motion : t.list}</span>
-    </button>
+  }, [])
+
+  // Approach to focus, leave to release. Only once the hoodie sits on the podium.
+  useEffect(() => {
+    if (!hover) return
+    function move(e: PointerEvent) {
+      // An open dialog sits above the stage. Leave focus as it is.
+      if (document.querySelector('dialog[open]')) return
+      pointer.current = { x: e.clientX, y: e.clientY }
+      const b = bounds.current
+      const d = Math.hypot(e.clientX - b.x, e.clientY - b.y) / b.r
+      if (!focus && d < 0.95 && story.current.hero < 0.5 && !story.current.pack && !failed && loaded)
+        enter()
+      else if (focus && !drag.current) {
+        // Over the panel counts as staying. React enter/leave events miss portals.
+        const over = e.target instanceof Element && !!e.target.closest('.panel')
+        if (d > 1.45 && !over) {
+          if (!leave.current) leave.current = window.setTimeout(exit, 900)
+        } else {
+          clearTimeout(leave.current)
+          leave.current = 0
+        }
+      }
+      if (focus) pose.current()
+    }
+    window.addEventListener('pointermove', move, { passive: true })
+    return () => window.removeEventListener('pointermove', move)
+  })
+  useEffect(() => {
+    if ((hero || packing) && focus) exit()
+  }, [hero, packing])
+  useEffect(
+    () => () => {
+      clearTimeout(leave.current)
+      clearTimeout(playing.current)
+    },
+    [],
   )
-  function controls(i: number) {
-    return <Controls key={'controls' + i} {...looks[i]} choose={(s) => choose(i, s)} live={!stacked} />
+  useEffect(() => {
+    if (!failed) return
+    engine.current?.dispose()
+    engine.current = null
+    place(story.current.pack, null)
+  }, [failed])
+
+  // Play the packing, then put the visitor in the form. Any input takes over.
+  function toCheckout() {
+    // Keep the hoodie on screen, not the chapters passed on the way down.
+    choose(p.id, c.id)
+    exit()
+    setNear(true)
+    const s = storyAt(0, view.current.h, n)!
+    const arrive = () => {
+      const find = (tries: number) => {
+        const title = card.current?.querySelector<HTMLElement>('.labelForm h1')
+        if (title && !card.current!.inert) title.focus({ preventScroll: true })
+        else if (tries) playing.current = window.setTimeout(find, 100, tries - 1)
+      }
+      find(30)
+    }
+    if (reduce || failed) {
+      window.scrollTo(0, s.order)
+      arrive()
+      return
+    }
+    const began = performance.now()
+    const stops = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+    let raf = 0
+    const stop = (e?: Event) => {
+      // Using the form as it arrives lets the last moment finish.
+      if (e && e.type !== 'wheel' && story.current.pack > 0.95) return
+      cancelAnimationFrame(raf)
+      for (const k of stops) window.removeEventListener(k, stop)
+    }
+    const tick = () => {
+      const k = Math.min(1, (performance.now() - began) / (PLAY * 1000))
+      window.scrollTo(0, s.start + (s.order - s.start) * k)
+      if (k < 1 && location.pathname === '/') raf = requestAnimationFrame(tick)
+      else {
+        stop()
+        arrive()
+      }
+    }
+    for (const k of stops) window.addEventListener(k, stop, { passive: true })
+    raf = requestAnimationFrame(tick)
   }
+  function turn(a: Angle) {
+    setAngle(a)
+    base.current = turnTo(engine.current?.yaw() ?? 0, yaws[a])
+    pitch.current = 0
+  }
+  function choose(productId: string, colorId: string) {
+    setChoice({ productId, colorId })
+  }
+  function onDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (!e.isPrimary || e.button !== 0) return
+    drag.current = {
+      x: e.clientX,
+      y: e.clientY,
+      yaw: engine.current?.yaw() ?? 0,
+      pitch: pitch.current,
+      id: e.pointerId,
+      moved: false,
+    }
+  }
+  function onMove(e: React.PointerEvent<HTMLDivElement>) {
+    const d = drag.current
+    if (!d) return
+    const dx = e.clientX - d.x,
+      dy = e.clientY - d.y
+    if (!d.moved) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return
+      // A vertical touch gesture is a page scroll.
+      if (e.pointerType !== 'mouse' && Math.abs(dy) > Math.abs(dx)) {
+        drag.current = null
+        return
+      }
+      e.currentTarget.setPointerCapture(e.pointerId)
+      d.moved = true
+      if (!focus) enter()
+      setAngle(null)
+    }
+    base.current = d.yaw + dx * 0.45
+    pitch.current = clamp(d.pitch + dy * 0.12, -14, 14)
+    pose.current()
+  }
+  function onUp() {
+    const d = drag.current
+    drag.current = null
+    if (d && !d.moved && !hover) {
+      if (focus) exit()
+      else enter()
+    }
+    pose.current()
+  }
+
+  const poster = c.posters[angle && angle !== 'logo' ? angle : 'front']
   return (
     <>
       <a
@@ -228,104 +467,127 @@ function Showroom({ store }: { store: Store }) {
         {t.skip}
       </a>
       <h1 className="sr">{t.home}</h1>
-      <main ref={track} className={stacked ? (large ? 'stack largeText' : 'stack') : 'track'}>
-        {stacked ? (
-          <>
-            <Header>{mode}</Header>
-            <div id="hoodies" tabIndex={-1}>
-              {looks.map(({ p, hex }, i) => (
-                <section key={chapters[i].slug} className={'stackItem ' + (dark(hex) ? 'dark' : '')}>
-                  <div className="count">
-                    {two(i + 1)} / {two(n)}
-                  </div>
-                  <div className="staticStage">
-                    <Still c={colorOf(p, hex)} view={angles[i]} />
-                  </div>
-                  <Views
-                    view={angles[i]}
-                    turn={(v) => setAngles((a) => a.map((s, j) => (j === i ? v : s)))}
-                  />
-                  {controls(i)}
-                </section>
-              ))}
-            </div>
-          </>
-        ) : (
-          <section
-            className={'stage ' + (black ? 'dark ' : '') + (frame.current.wipe > 0 ? 'wiping' : '')}
-            id="hoodies"
-            tabIndex={-1}
-          >
-            <Stage
-              frame={frame.current}
-              fail={() => fail(true)}
-              draw={draw}
-              looks={looks}
-              view={view}
-              onManual={() => {
-                setManual(true)
-                move(true)
-              }}
+      <div
+        ref={stage}
+        className={
+          'showroom dark' +
+          (focus ? ' focused' : '') +
+          (hero ? ' atHero' : '') +
+          (packing ? ' packing' : '') +
+          (boxed ? ' boxed' : '')
+        }
+      >
+        <div className="scene" ref={scene} aria-hidden={failed}>
+          {failed ? (
+            <img className="still" src={poster} alt={p.name + ' · ' + c.name} draggable="false" />
+          ) : (
+            <canvas
+              ref={canvas}
+              role="img"
+              aria-label={p.name + ' · ' + c.name + '. ' + t.drag}
+              data-loaded={loaded}
             />
-            <Header black={black}>{mode}</Header>
-            <div className="sr" aria-live="polite">
-              {p.name} · {color?.name || hex} · {two(active + 1)} / {two(n)}
-            </div>
-            {controls(active)}
-            <div className="index">
-              <button
-                className="circle"
-                aria-label={t.prev}
-                disabled={!active}
-                onClick={() => jump(active - 1)}
-              >
-                <ArrowUp />
-              </button>
-              <button className="count" aria-label={t.all} onClick={() => show('index')}>
-                {two(active + 1)}
-                <span>/</span>
-                <span>{two(n)}</span>
-              </button>
-              <button
-                className="circle"
-                aria-label={t.next}
-                disabled={active === n - 1}
-                onClick={() => jump(active + 1)}
-              >
-                <ArrowDown />
-              </button>
-            </div>
-            <Views view={view} turn={(v) => jump(active, v, true)} inspect={() => show('inspect')} />
-            {!moved && (
-              <div className="cue inline">
-                <Mouse />
-                {t.scroll}
-              </div>
-            )}
-          </section>
-        )}
-      </main>
-      <Footer store={store} first={() => jump(0)} />
-      {modal === 'index' && (
-        <Modal title={t.all} close={() => show(null)}>
-          <div className="allLooks">
-            {looks.map(({ p, hex }, i) => {
-              const c = colorOf(p, hex)
+          )}
+          <div
+            className="grab"
+            ref={grab}
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            onPointerUp={onUp}
+            onPointerCancel={() => (drag.current = null)}
+          />
+        </div>
+        <Header black />
+        <div className="heroText" ref={heroText}>
+          <p className="kicker">{t.heroKicker}</p>
+          <p className="tagline">{t.tagline}</p>
+          <div className="cue inline">
+            <Mouse />
+            {t.scroll}
+          </div>
+        </div>
+        <div className="sr" aria-live="polite">
+          {hero ? t.tagline : t.story[active]?.title} · {p.name} · {c.name}
+        </div>
+        <main className="storyTrack" ref={track} id="hoodies" tabIndex={-1}>
+          <div className="storyText" ref={texts}>
+            {chapters.map((ch, k) => {
+              const s = t.story[k % t.story.length]
               return (
-                <button key={i} onClick={() => jump(i)} aria-current={i === active ? 'true' : undefined}>
-                  {two(i + 1)}
-                  <span className={dark(hex) ? 'dark' : ''}>
-                    {c ? <Poster c={c} /> : <i className="chip" style={{ backgroundColor: hex }} />}
-                  </span>
-                  {label(p)}
-                  <strong>{c?.name || hex}</strong>
-                </button>
+                <section key={ch.slug} id={ch.slug} className="beat">
+                  <p className="kicker">{s.kicker}</p>
+                  <h2>{s.title}</h2>
+                  <p>{s.text}</p>
+                  {k === n - 1 && (
+                    <button className="primary" onClick={() => (focus ? exit() : enter())}>
+                      <SlidersHorizontal />
+                      {focus ? t.doneCustom : t.customize}
+                    </button>
+                  )}
+                </section>
               )
             })}
           </div>
-        </Modal>
-      )}
-      {modal === 'inspect' && <Inspect look={looks[active]} close={() => show(null)} />}
+        </main>
+        {!hero && !focus && active < n - 1 && (
+          <button className="approach inline" onClick={enter}>
+            {hover ? <Mouse /> : <Hand />}
+            {hover ? t.approach : t.tapHoodie}
+          </button>
+        )}
+        {focus && (
+          <Panel
+            store={store}
+            p={p}
+            c={c}
+            angle={angle}
+            choose={choose}
+            turn={turn}
+            close={exit}
+            order={toCheckout}
+            hold={(on) => {
+              if (on) {
+                clearTimeout(leave.current)
+                leave.current = 0
+              }
+            }}
+          />
+        )}
+        <div className="finaleText" ref={finale} aria-hidden={!packing}>
+          <p className="kicker">{t.packKicker}</p>
+          <p className="title">{t.packTitle}</p>
+        </div>
+        <section className="checkout" id="order" aria-label={t.orderTitle}>
+          <div className="labelCard" ref={card}>
+            <div className="labelSide">
+              <img src="/assets/brand/JAS_black.svg" alt="JAS" />
+              <b>{t.priority}</b>
+              <img className="item" src={c.posters.front} alt="" />
+              <svg className="barcode" width={SIDE - 56} height="72" aria-hidden="true">
+                {bars(SIDE - 56).map(([x, w]) => (
+                  <rect key={x} x={x} width={w} height="72" />
+                ))}
+              </svg>
+            </div>
+            <div className="labelBody">
+              <p className="shipTo">{t.shipTo}</p>
+              {near && (
+                <Suspense fallback={<p className="loading">{t.sending}</p>}>
+                  <Checkout
+                    store={store}
+                    p={p}
+                    colorId={c.id}
+                    setStore={setStore}
+                    pick={(id) => choose(p.id, id)}
+                  />
+                </Suspense>
+              )}
+            </div>
+          </div>
+        </section>
+        <p className="credit">{t.credit}</p>
+        <Footer store={store} first={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+      </div>
     </>
   )
 }

@@ -1,34 +1,43 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sceneAt } from '../shared/collection.mjs'
+import { storyAt, LEAD, FINALE, HOLD } from '../shared/collection.mjs'
+import { bars, pin, type Quad } from '../src/showroom/label'
 import { validate } from '../shared/validation'
 import { price } from '../shared/catalog'
 import { sample, catalog } from '../worker/catalog'
 import { handle } from '../worker'
 import { approved, fixture, request } from './fixtures/local'
 import demo from './fixtures/order.example.json' with { type: 'json' }
-test('zero / one / three / four chapters, seams, rewind and bounds', () => {
-  assert.equal(sceneAt(0, 1, 0), null)
+test('story: hero settles, chapters fade in order, rewind and bounds', () => {
+  assert.equal(storyAt(0, 1, 0), null)
+  assert.equal(storyAt(0, 0, 3), null)
   for (const n of [1, 3, 4]) {
-    for (const i of [0, n - 1]) {
-      for (const [progress, yaw] of [
-        [0, 0],
-        [22, 90],
-        [38, 180],
-        [54, 270],
-        [70, 360],
-        [82, 360],
-        [91, 360],
-        [100, i === n - 1 ? 360 : 0],
-      ]) {
-        const f = sceneAt(100 * i + progress, 100, n)!
-        assert.ok(Math.abs(f.degrees - yaw) < 1e-6)
-        assert.equal(f.active, Math.min(n - 1, i + Number(progress >= 91)))
-        if (i === n - 1) assert.equal(f.wipe, 0)
-        else if (progress === 91) assert.ok(Math.abs(f.incomingDegrees + 22.5) < 1e-6)
-      }
+    const top = storyAt(0, 100, n)!
+    assert.equal(top.hero, 1)
+    assert.equal(top.light, 1)
+    assert.equal(top.scale, 1)
+    assert.ok(top.text.every((o) => o === 0))
+    const settled = storyAt(100, 100, n)!
+    assert.equal(settled.hero, 0)
+    assert.ok(settled.light < 0.25 && settled.scale < 0.65)
+    for (let k = 0; k < n; k++) {
+      const mid = storyAt((LEAD + k + 0.5) * 100, 100, n)!
+      assert.equal(mid.active, k)
+      assert.equal(mid.text[k], 1)
+      assert.ok(mid.text.every((o, j) => j === k || o === 0))
     }
-    assert.equal(sceneAt(1e6, 10, n)!.active, n - 1)
+    // The finale packs the hoodie after the last chapter, then hands over to checkout.
+    const start = LEAD + n + 0.25
+    assert.equal(storyAt((LEAD + n - 0.5) * 100, 100, n)!.pack, 0)
+    assert.equal(storyAt(start * 100, 100, n)!.pack, 0)
+    assert.ok(Math.abs(storyAt((start + FINALE / 2) * 100, 100, n)!.pack - 0.5) < 1e-9)
+    const end = storyAt(1e6, 100, n)!
+    assert.equal(end.active, n - 1)
+    assert.equal(end.pack, 1)
+    assert.ok(end.text.every((o) => o === 0))
+    assert.equal(storyAt(-50, 100, n)!.hero, 1)
+    assert.ok(Math.abs(storyAt(0, 100, n)!.end - (start + FINALE + HOLD + 1) * 100) < 1e-9)
+    assert.equal(storyAt(end.order, 100, n)!.pack, 1)
   }
 })
 test('public projection, availability, currency, price range and launch gates', () => {
@@ -119,8 +128,8 @@ test('atomic D1 concurrency, safe timeout replay after revision change and confl
   for (const table of ['order_requests', 'notification_jobs', 'status_history'])
     assert.equal(await f.db.prepare('SELECT COUNT(*) n FROM ' + table).first('n'), 1)
   const row = await f.db.prepare('SELECT * FROM order_requests').first()
-  assert.equal(row?.sku, 'TEST-001-CHALK-M')
-  assert.equal(row?.color_name, 'Chalk')
+  assert.equal(row?.sku, 'TEST-W01-WHITE-M')
+  assert.equal(row?.color_name, 'White')
   assert.equal(row?.garment_size, 'M')
   assert.equal(row?.item_minor, 100)
   f.service.store.revision = 'fixture-2'
@@ -138,7 +147,7 @@ test('abuse and validation checks, size change, simulated D1 failure rolls back'
     (await f.post({ ...request, delivery: { ...request.delivery, countryCode: 'ZZ' } })).status,
     422,
   )
-  assert.equal((await f.post({ ...request, sku: 'TEST-001-CHALK-XL', size: 'XL' })).status, 409)
+  assert.equal((await f.post({ ...request, sku: 'TEST-W01-WHITE-XL', size: 'XL' })).status, 409)
   assert.equal((await f.post('a'.repeat(15000))).status, 413)
   await f.db.prepare('DROP TABLE notification_jobs').run()
   assert.equal((await f.post()).status, 503)
@@ -211,4 +220,32 @@ test('exhausted mail retries and cancellation keep the audit trail', async (t) =
     409,
   )
   assert.equal(await f.db.prepare('SELECT COUNT(*) n FROM status_history').first('n'), 2)
+})
+
+test('the order form pins to the four corners of the label', () => {
+  const quad: Quad = [120, 80, 610, 140, 590, 470, 90, 400]
+  const m = pin(1000, 640, quad)!.slice(9, -1).split(',').map(Number)
+  const at = (x: number, y: number) => {
+    const w = m[3] * x + m[7] * y + m[15]
+    return [(m[0] * x + m[4] * y + m[12]) / w, (m[1] * x + m[5] * y + m[13]) / w]
+  }
+  const corners = [at(0, 0), at(1000, 0), at(1000, 640), at(0, 640)].flat()
+  corners.forEach((v, i) => assert.ok(Math.abs(v - quad[i]) < 0.05, i + ': ' + v))
+  assert.equal(pin(0, 640, quad), null)
+  assert.ok(bars(175).every(([x, w]) => x + w <= 175))
+})
+test('plain http moves to https with path and query, local addresses stay', async () => {
+  const env = {
+    ORDER_MODE: 'demo',
+    ASSETS: { fetch: async () => new Response('page') },
+  } as unknown as Parameters<typeof handle>[1]
+  const get = (url: string, method = 'GET') =>
+    handle(new Request(url, { method }), env, {} as ExecutionContext)
+  for (const method of ['GET', 'POST']) {
+    const res = await get('http://shop.example/order/mens-hoodie?color=red', method)
+    assert.equal(res.status, 308)
+    assert.equal(res.headers.get('Location'), 'https://shop.example/order/mens-hoodie?color=red')
+  }
+  for (const url of ['https://shop.example/', 'http://localhost:8787/', 'http://127.0.0.1:8787/'])
+    assert.equal((await get(url)).status, 200, url)
 })

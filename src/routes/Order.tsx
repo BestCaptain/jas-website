@@ -34,6 +34,8 @@ const autocomplete = {
   instructions: 'off',
 }
 type Props = { store: Store; slug: string; setStore: (s: Store) => void }
+// The showroom finale shows the same steps on the shipping label, with its own color.
+type Embed = { colorId: string; pick: (id: string) => void }
 type Draft = {
   url: string
   size: string
@@ -49,15 +51,20 @@ function blank(url: string): Draft {
 }
 // One tab, in-memory only. Keep edits across a trip to the policy or Shop page.
 let draft = blank('')
+export function Checkout(props: { store: Store; p: Product; setStore: (s: Store) => void } & Embed) {
+  const { colorId, pick, ...rest } = props
+  return <Request {...rest} slug={props.p.slug} embedded={{ colorId, pick }} />
+}
 export default function Order(props: Props) {
   const p = props.store.products.find((a) => a.slug === props.slug)
   return p ? <Request {...props} p={p} /> : <Notice message={t.retired} />
 }
-function Request({ p, store, setStore }: Props & { p: Product }) {
-  const [colorId, select] = useState(() => new URLSearchParams(location.search).get('color') || '')
+function Request({ p, store, setStore, embedded }: Props & { p: Product; embedded?: Embed }) {
+  const [own, select] = useState(() => new URLSearchParams(location.search).get('color') || '')
+  const colorId = embedded ? embedded.colorId : own
   const c = p.colors.find((a) => a.id === colorId)
   const [state, change] = useState(() => {
-    const url = location.pathname + location.search
+    const url = embedded ? 'checkout' : location.pathname + location.search
     if (draft.url !== url || draft.receipt) draft = blank(url)
     return draft
   })
@@ -87,8 +94,16 @@ function Request({ p, store, setStore }: Props & { p: Product }) {
     warn('')
     update({ ...patch, key: '' })
   }
+  const first = useRef(true)
   useLayoutEffect(() => {
-    window.scrollTo(0, 0)
+    if (embedded) {
+      // Stay put on first render. Later steps start at the top of the label.
+      if (first.current) {
+        first.current = false
+        return
+      }
+      title.current?.closest('.labelBody')?.scrollTo(0, 0)
+    } else window.scrollTo(0, 0)
     title.current?.focus({ preventScroll: true })
   }, [step])
   useLayoutEffect(() => {
@@ -240,14 +255,249 @@ function Request({ p, store, setStore }: Props & { p: Product }) {
   }
   function pick(id: string) {
     const swatch = p.colors.find((a) => a.id === id)!
+    const keep = swatch.variants.some((v) => v.size === size && v.available) ? size : ''
+    if (embedded) {
+      embedded.pick(id)
+      edit({ size: keep })
+      mark({})
+      show(null)
+      return
+    }
     const url = location.pathname + '?color=' + id
     history.replaceState(history.state, '', url)
     select(id)
-    edit({ url, size: swatch.variants.some((v) => v.size === size && v.available) ? size : '' })
+    edit({ url, size: keep })
     mark({})
     show(null)
   }
   const received = store.demo ? t.simulated : t.received
+  const steps = (
+    <>
+      {!receipt && (
+        <ol className="progress">
+          {t.progress.map((s, i) => (
+            <li
+              key={s}
+              aria-current={step === i ? 'step' : undefined}
+              className={step >= i ? 'done' : ''}
+            >
+              {i < step ? <Check /> : two(i + 1)} {s}
+            </li>
+          ))}
+        </ol>
+      )}
+      <h1 ref={title} tabIndex={-1}>
+        {receipt
+          ? received
+          : step === 0
+            ? c
+              ? t.chooseSize
+              : t.pick
+            : step === 1
+              ? t.delivery
+              : t.review}
+      </h1>
+      {message && (
+        <p role="alert" className="warning">
+          {message}
+        </p>
+      )}
+      {receipt ? (
+        <div className="receipt">
+          <div className="kicker">{t.reference}</div>
+          <h2>{receipt}</h2>
+          <p>{store.demo ? t.simulation : t.follow}</p>
+          <a className="primary" href="/">
+            {t.return}
+            <ArrowRight />
+          </a>
+        </div>
+      ) : (
+        <form ref={form} noValidate onSubmit={submit}>
+          {step === 0 ? (
+            <>
+              <div className="between">
+                <button type="button" className="inline" onClick={() => show('colors')}>
+                  {t.change}
+                  <ChevronDown />
+                </button>
+                <button type="button" className="inline" onClick={() => show('guide')}>
+                  <Ruler />
+                  {t.guide}
+                </button>
+              </div>
+              {c ? (
+                <>
+                  <fieldset className="sizes">
+                    <legend className="sr">{t.size}</legend>
+                    {c.variants.map((v) => (
+                      <label key={v.sku}>
+                        <input
+                          name="size"
+                          type="radio"
+                          value={v.size}
+                          checked={v.size === size}
+                          disabled={!v.available}
+                          aria-invalid={!!errors.size}
+                          onChange={() => {
+                            edit({ size: v.size })
+                            mark({})
+                          }}
+                        />
+                        <span>
+                          <b>{v.size}</b>
+                          {!v.available && <small>{t.unavailable}</small>}
+                        </span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  {errors.size && <p role="alert">{errors.size}</p>}
+                  {c.variants.some((v) => v.available) ? (
+                    <button className="primary">
+                      {t.continue}
+                      <ArrowRight />
+                    </button>
+                  ) : (
+                    <p>{t.noStock}</p>
+                  )}
+                </>
+              ) : (
+                <div className="named">
+                  {p.colors.map((v) => (
+                    <button key={v.id} type="button" onClick={() => pick(v.id)}>
+                      <i className="chip" style={{ background: v.hex }} />
+                      {v.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : step === 1 ? (
+            <>
+              <div className="inputs">
+                {input('fullName')}
+                {input('email')}
+                {input('phone')}
+                {input('countryCode')}
+                {input('region', !rule?.region)}
+                {input('city')}
+                {input('district', !rule?.district)}
+                {input('line1')}
+                {input('line2', true)}
+                {input('postalCode', !rule?.postal)}
+                {input('instructions', true)}
+              </div>
+              <div className="between">
+                <button className="inline" type="button" onClick={() => edit({ step: 0 })}>
+                  <ArrowLeft />
+                  {t.editSize}
+                </button>
+                <a className="under" href="/privacy">
+                  {t.privacy}
+                </a>
+              </div>
+              <button className="primary">
+                {t.review}
+                <ArrowRight />
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="between">
+                <h3>{t.item}</h3>
+                <button
+                  className="under"
+                  type="button"
+                  disabled={locked}
+                  onClick={() => edit({ step: 0 })}
+                >
+                  {t.editSize}
+                </button>
+              </div>
+              <div className="line">
+                {p.name} / {c?.name} / {size}
+                <span>{t.quantity} 1</span>
+              </div>
+              <div className="line">
+                {t.price}
+                <span>{price(c, size)}</span>
+              </div>
+              <div className="line">
+                {t.shipping}
+                <span>{t.tbc}</span>
+              </div>
+              <div className="between">
+                <h3>{t.delivery}</h3>
+                <button
+                  className="under"
+                  disabled={locked}
+                  type="button"
+                  onClick={() => edit({ step: 1 })}
+                >
+                  {t.editDelivery}
+                </button>
+              </div>
+              <p className="address">
+                {[
+                  data.fullName,
+                  data.email,
+                  data.phone,
+                  data.line1,
+                  data.line2,
+                  [data.district, data.city, data.region, data.postalCode].filter(Boolean).join(', '),
+                  country.of(data.countryCode),
+                  data.instructions,
+                ]
+                  .filter(Boolean)
+                  .join('\n')}
+              </p>
+              <p className="manual">{t.manual}</p>
+              <button className="primary" disabled={pending}>
+                {pending ? t.sending : uncertain ? t.retry : t.submit}
+                <ArrowRight />
+              </button>
+            </>
+          )}
+        </form>
+      )}
+    </>
+  )
+  const dialogs = modal && (
+    <>
+      {modal && (
+        <Modal title={t[modal]} close={() => show(null)}>
+          {modal === 'guide' ? (
+            <Guide product={p} />
+          ) : (
+            <div className="named">
+              {p.colors.map((v) => (
+                <button key={v.id} aria-pressed={v.id === colorId} onClick={() => pick(v.id)}>
+                  <i className="chip" style={{ background: v.hex }} />
+                  {v.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </Modal>
+      )}
+    </>
+  )
+  if (embedded)
+    return (
+      <div className="labelForm">
+        {store.demo && <p className="demo">{t.demo}</p>}
+        {c && (
+          <p className="chosen">
+            <i className="chip" style={{ background: c.hex }} />
+            {p.name} · {c.name}
+            {row && ' / ' + size}
+            <span className="price">{price(c, row?.size)}</span>
+          </p>
+        )}
+        {steps}
+        {dialogs}
+      </div>
+    )
   return (
     <>
       <Header />
@@ -276,216 +526,11 @@ function Request({ p, store, setStore }: Props & { p: Product }) {
               {c && <div className="price">{price(c, row?.size)}</div>}
             </div>
           </aside>
-          <section>
-            {!receipt && (
-              <ol className="progress">
-                {t.progress.map((s, i) => (
-                  <li
-                    key={s}
-                    aria-current={step === i ? 'step' : undefined}
-                    className={step >= i ? 'done' : ''}
-                  >
-                    {i < step ? <Check /> : two(i + 1)} {s}
-                  </li>
-                ))}
-              </ol>
-            )}
-            <h1 ref={title} tabIndex={-1}>
-              {receipt
-                ? received
-                : step === 0
-                  ? c
-                    ? t.chooseSize
-                    : t.pick
-                  : step === 1
-                    ? t.delivery
-                    : t.review}
-            </h1>
-            {message && (
-              <p role="alert" className="warning">
-                {message}
-              </p>
-            )}
-            {receipt ? (
-              <div className="receipt">
-                <div className="kicker">{t.reference}</div>
-                <h2>{receipt}</h2>
-                <p>{store.demo ? t.simulation : t.follow}</p>
-                <a className="primary" href="/">
-                  {t.return}
-                  <ArrowRight />
-                </a>
-              </div>
-            ) : (
-              <form ref={form} noValidate onSubmit={submit}>
-                {step === 0 ? (
-                  <>
-                    <div className="between">
-                      <button type="button" className="inline" onClick={() => show('colors')}>
-                        {t.change}
-                        <ChevronDown />
-                      </button>
-                      <button type="button" className="inline" onClick={() => show('guide')}>
-                        <Ruler />
-                        {t.guide}
-                      </button>
-                    </div>
-                    {c ? (
-                      <>
-                        <fieldset className="sizes">
-                          <legend className="sr">{t.size}</legend>
-                          {c.variants.map((v) => (
-                            <label key={v.sku}>
-                              <input
-                                name="size"
-                                type="radio"
-                                value={v.size}
-                                checked={v.size === size}
-                                disabled={!v.available}
-                                aria-invalid={!!errors.size}
-                                onChange={() => {
-                                  edit({ size: v.size })
-                                  mark({})
-                                }}
-                              />
-                              <span>
-                                <b>{v.size}</b>
-                                {!v.available && <small>{t.unavailable}</small>}
-                              </span>
-                            </label>
-                          ))}
-                        </fieldset>
-                        {errors.size && <p role="alert">{errors.size}</p>}
-                        {c.variants.some((v) => v.available) ? (
-                          <button className="primary">
-                            {t.continue}
-                            <ArrowRight />
-                          </button>
-                        ) : (
-                          <p>{t.noStock}</p>
-                        )}
-                      </>
-                    ) : (
-                      <div className="named">
-                        {p.colors.map((v) => (
-                          <button key={v.id} type="button" onClick={() => pick(v.id)}>
-                            <i className="chip" style={{ background: v.hex }} />
-                            {v.name}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                ) : step === 1 ? (
-                  <>
-                    <div className="inputs">
-                      {input('fullName')}
-                      {input('email')}
-                      {input('phone')}
-                      {input('countryCode')}
-                      {input('region', !rule?.region)}
-                      {input('city')}
-                      {input('district', !rule?.district)}
-                      {input('line1')}
-                      {input('line2', true)}
-                      {input('postalCode', !rule?.postal)}
-                      {input('instructions', true)}
-                    </div>
-                    <div className="between">
-                      <button className="inline" type="button" onClick={() => edit({ step: 0 })}>
-                        <ArrowLeft />
-                        {t.editSize}
-                      </button>
-                      <a className="under" href="/privacy">
-                        {t.privacy}
-                      </a>
-                    </div>
-                    <button className="primary">
-                      {t.review}
-                      <ArrowRight />
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <div className="between">
-                      <h3>{t.item}</h3>
-                      <button
-                        className="under"
-                        type="button"
-                        disabled={locked}
-                        onClick={() => edit({ step: 0 })}
-                      >
-                        {t.editSize}
-                      </button>
-                    </div>
-                    <div className="line">
-                      {p.name} / {c?.name} / {size}
-                      <span>{t.quantity} 1</span>
-                    </div>
-                    <div className="line">
-                      {t.price}
-                      <span>{price(c, size)}</span>
-                    </div>
-                    <div className="line">
-                      {t.shipping}
-                      <span>{t.tbc}</span>
-                    </div>
-                    <div className="between">
-                      <h3>{t.delivery}</h3>
-                      <button
-                        className="under"
-                        disabled={locked}
-                        type="button"
-                        onClick={() => edit({ step: 1 })}
-                      >
-                        {t.editDelivery}
-                      </button>
-                    </div>
-                    <p className="address">
-                      {[
-                        data.fullName,
-                        data.email,
-                        data.phone,
-                        data.line1,
-                        data.line2,
-                        [data.district, data.city, data.region, data.postalCode]
-                          .filter(Boolean)
-                          .join(', '),
-                        country.of(data.countryCode),
-                        data.instructions,
-                      ]
-                        .filter(Boolean)
-                        .join('\n')}
-                    </p>
-                    <p className="manual">{t.manual}</p>
-                    <button className="primary" disabled={pending}>
-                      {pending ? t.sending : uncertain ? t.retry : t.submit}
-                      <ArrowRight />
-                    </button>
-                  </>
-                )}
-              </form>
-            )}
-          </section>
+          <section>{steps}</section>
         </div>
       </main>
       <Footer store={store} />
-      {modal && (
-        <Modal title={t[modal]} close={() => show(null)}>
-          {modal === 'guide' ? (
-            <Guide product={p} />
-          ) : (
-            <div className="named">
-              {p.colors.map((v) => (
-                <button key={v.id} aria-pressed={v.id === colorId} onClick={() => pick(v.id)}>
-                  <i className="chip" style={{ background: v.hex }} />
-                  {v.name}
-                </button>
-              ))}
-            </div>
-          )}
-        </Modal>
-      )}
+      {dialogs}
     </>
   )
 }

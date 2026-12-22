@@ -5,6 +5,7 @@ import type { Catalog, Store } from '../shared/catalog'
 const word = z.string().trim().min(1).max(80)
 const slug = word.regex(/^[a-z0-9-]+$/)
 const poster = z.string().regex(/^\/assets\/posters\/[\w-]+\.webp$/)
+const model = z.string().regex(/^\/assets\/models\/[\w-]+\.glb$/)
 const variant = z.object({
   size: word,
   sku: word,
@@ -18,18 +19,20 @@ const color = z.object({
   name: word,
   hex: z.string().regex(/^#[0-9A-F]{6}$/),
   approved: z.boolean(),
+  model: model.optional(),
   posters: z.object({ front: poster, side: poster, back: poster }),
   variants: z.array(variant).min(1),
 })
 const product = z.object({
   id: word,
   slug,
+  fit: z.enum(['men', 'women']),
   name: word,
   cut: word,
   description: z.string().max(500).optional(),
   approved: z.boolean(),
   demo: z.boolean(),
-  model: z.string().regex(/^\/assets\/models\/[\w-]+\.glb$/),
+  model,
   chartCm: z
     .array(z.object({ size: word, width: z.number().positive(), length: z.number().positive() }))
     .nullable(),

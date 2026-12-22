@@ -47,3 +47,34 @@ Repeated on Windows 11 with Node 26.15.0, npm 11.21.3 and Google Chrome (GPU Web
 Manual checks in the in-app browser against the local Worker: first view and 38 %, 91 % and 100 % scroll positions at 1024 × 768 and 1440 × 900; 360 × 800, 390 × 844, 768 × 1024 and 844 × 390 without horizontal overflow; Chalk → Back view → Shop → **SOON...** → return restored chapter 02, Chalk and Back; order form with no size, disabled Chalk XL, invalid email focus with entries kept, a Japanese address in kanji, review and **Demo complete** with zero POST requests; custom #356C8D showing **Preview color only** and **Choose an available color**; `GET /api/health` reports demo, order POST returns 403 `demo`, staff routes return 401, unknown API returns JSON 404, pages send `noindex` and `no-store`.
 
 Fixes in this pass: the color divider no longer crosses the left sleeve on 901–1170 px desktops; address labels now follow the destination (State / ZIP code, Province or territory, County, Region, Prefecture, Emirate); the test suite no longer needs Python; the release guide names jasculture.online and the now-public repository.
+
+## Showroom redesign (2026-12-21)
+
+The collection page was rebuilt around the men's and women's models from the `JAS 3d hoodie` folder. Checked on Windows 11 with Chrome through Playwright, against the local Worker in demo mode.
+
+- `npm run check`: lint, typecheck, 5/5 Node tests (story math, assets, model materials, order matching), 8/8 application and D1 tests, catalog verification and build pass.
+- `npm run browser`: 9/9 pass. They cover the hero, the four chapters forward and back, the lamp dimming, hover focus and release, every fit and color, all four views, drag, Details and Size guide, the order flow from the panel, the no-3D fallback stills, reduced motion, mobile tap and bottom sheet, keyboard customize, Back restoring place and choice, zero/one/four chapters, and the Worker contract.
+- Viewports 360×800, 390×844, 768×1024, 844×390, 1280×800 and 1440×900 have no horizontal overflow.
+- Both Cloudflare dry runs still report `ORDER_MODE` `demo`.
+- Not measured: frame rate on real phones, Safari, and touch on physical devices. The women's model is a 4 MB download the first time a women's chapter or the Women fit is shown.
+
+## Showroom finale (2026-12-21)
+
+- Removed the CSS halo behind the hoodie; brightness at the top now comes from the 3D lamp and rim light only.
+- Added a dim cool-white neon ring on the podium rim (tube, glow on the top and spill down the side), steady and independent of the lamp.
+- After the last chapter the hoodie lifts, lays flat and goes into a cardboard box; the flaps close, JAS tape runs over the seam, and the camera zooms to the shipping label. The order form then rises over the label (demo mode, no POSTs).
+- "Order this hoodie" in the panel now plays the packing and opens that form for the hoodie on screen. Direct `/order/...` links still work.
+- Fixed: ordering from an early chapter without picking a colour used to switch to the last chapter's colour on the way down.
+- Fixed: the scroll position is now saved while scrolling (throttled), so a reload during checkout returns to the label.
+- Evidence: `evidence/pack-*.png`, `evidence/checkout.png`. Checked at 1440×900 and 375×812.
+
+## Fold, halo and label form (2026-12-21, supersedes the halo and form notes above)
+
+- Models rebuilt with the PSD logo as its own print layer. The site wordmark, the tape and the printed label use a vector trace of the same logo (0.6% pixel difference from the PSD export).
+- Hero halo: a wide light behind the hoodie with a physical falloff, no edge and fine noise against banding, plus two back lights on the fabric edges. It fades out as the story starts.
+- Finale: `src/showroom/fold.js` (from `JAS 3d hoodie/web/fold.js`) folds the garment on the podium. The folded hoodie goes into the box, the flaps close, the tape runs, and the camera goes to the label.
+- The order form is pinned to the label's four corners while the camera closes in and lies flat in the same place at the end. It no longer scrolls in from below. Long steps scroll inside the label.
+- "Order this hoodie" plays the packing in 7 seconds. Scrolling or touching takes over. Reduced motion and missing 3D go straight to the form.
+- Phone keyboards and address bars no longer move the story.
+- Fold cost measured in desktop Chrome: about 90 ms to prepare, 1.3 ms per frame. Not measured on a physical phone.
+- Form steps checked at 1440×900, 1280×680, 768×1024, 390×844 and 844×390.

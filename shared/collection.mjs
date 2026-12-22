@@ -1,15 +1,26 @@
-// Pure functions. Compute the frame from native scroll offset on every update.
-export function sceneAt(distance, length, count) {
-  if (!Number.isInteger(count) || count < 1 || !Number.isFinite(length) || length <= 0 || !Number.isFinite(distance)) return null
+// Pure functions. Compute the frame from the native scroll offset on every update.
+// The hero takes one screen to settle the hoodie onto the podium. Each story
+// chapter then takes one screen. Text fades in and out at chapter edges. After
+// the last chapter the hoodie is folded and boxed over FINALE screens. The order
+// form then rests on the shipping label for HOLD screens before the footer.
+export const HERO = 1
+export const LEAD = 0.55
+export const FINALE = 4.6
+export const HOLD = 0.3
+export function storyAt(distance, height, count) {
+  if (!Number.isInteger(count) || count < 1 || !Number.isFinite(height) || height <= 0 || !Number.isFinite(distance)) return null
   const clamp = x => Math.max(0, Math.min(1, x))
-  const x = Math.min(count, Math.max(0, distance / length))
-  const i = Math.min(count - 1, Math.floor(x))
-  const t = x - i
-  const degrees = 360 * clamp((t - .06) / .64)
-  const wipe = i === count - 1 ? 0 : clamp((t - .82) / .18)
-  const next = Math.min(count - 1, i + 1)
-  const active = wipe >= .5 - 1e-9 ? next : i
-  return {i, next, active, t, degrees, wipe, incomingDegrees: -45 * (1 - wipe)}
+  const smooth = x => x * x * (3 - 2 * x)
+  const d = Math.max(0, distance) / height
+  const hero = 1 - smooth(clamp(d / HERO))
+  const c = d - LEAD
+  const active = Math.max(0, Math.min(count - 1, Math.floor(c)))
+  const text = Array.from({length: count}, (_, k) =>
+    clamp((c - k) / 0.2) * clamp((k + (k === count - 1 ? 1.25 : 1) - c) / 0.2))
+  const start = LEAD + count + 0.25
+  const pack = clamp((d - start) / FINALE)
+  return {hero, chapter: c, active, text, pack, light: 0.24 + 0.76 * hero, scale: 0.6 + 0.4 * hero,
+    start: start * height, order: (start + FINALE + HOLD / 2) * height, end: (start + FINALE + HOLD + 1) * height}
 }
 
 export function tint(value) {
@@ -21,31 +32,6 @@ export function tint(value) {
   const luminance = fleece[0]*.2126 + fleece[1]*.7152 + fleece[2]*.0722
   const logoHex = luminance > .32 ? '18181A' : 'FBF9F2'
   return {hex:'#'+hex, fleece, rib:c.map(v=>linear(.925*v)), logo:srgb(logoHex).map(linear), logoHex:'#'+logoHex}
-}
-
-// Call once per loaded root. Three.js materials are shared by default.
-// Clone once per unique material per viewer. Dispose those clones on unmount.
-export function bindFabric(root) {
-  const copies = new Map()
-  const clone = source => {
-    if (!source || !/^(Fleece|Rib and cord|JAS)\s*\|/.test(source.name)) return source
-    if (!copies.has(source)) copies.set(source,source.clone())
-    return copies.get(source)
-  }
-  root.traverse(obj=>{
-    if (obj.isMesh) obj.material = Array.isArray(obj.material) ? obj.material.map(clone) : clone(obj.material)
-  })
-  return {
-    apply(hex) {
-      const t = tint(hex)
-      for (const [source,mat] of copies) {
-        const key = source.name.startsWith('Fleece') ? 'fleece' : source.name.startsWith('JAS') ? 'logo' : 'rib'
-        mat.color.setRGB(...t[key])
-      }
-      return t
-    },
-    dispose(){for (const m of copies.values()) m.dispose(); copies.clear()}
-  }
 }
 
 // Catalog matching for UI only. Repeat with the authoritative catalog on the server.

@@ -1,0 +1,591 @@
+.showroom {
+  --bg: #060607;
+  --panel: rgba(18, 18, 20, 0.8);
+  position: relative;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+}
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: radial-gradient(120% 70% at 50% 108%, #18181b 0%, transparent 60%), var(--bg);
+  transform: translateY(var(--lift, 0));
+}
+.scene canvas,
+.scene .still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: opacity 0.6s;
+}
+.scene canvas[data-loaded='false'] {
+  opacity: 0;
+}
+.scene .still {
+  object-fit: contain;
+  padding: 14svh 10vw 18svh;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45));
+}
+.grab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  z-index: 1;
+}
+.grab:active {
+  cursor: grabbing;
+}
+.atHero .grab {
+  cursor: default;
+}
+.packing .grab {
+  display: none;
+}
+.showroom > .header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  transform: translateY(var(--lift, 0));
+}
+/* Dark lettering once cardboard fills the screen. */
+.boxed > .header {
+  color: #111;
+}
+.header .wordmark {
+  transition: filter 0.3s;
+}
+.boxed > .header .wordmark {
+  filter: brightness(0);
+}
+.heroText {
+  position: fixed;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: max(4svh, 24px);
+  z-index: 2;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 8px 24px;
+}
+.heroText .kicker {
+  grid-column: 1 / -1;
+  color: var(--ink);
+  opacity: 0.8;
+}
+.tagline {
+  font-size: clamp(40px, 6.4vw, 118px);
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  font-weight: 640;
+  color: var(--ink);
+  max-width: 11ch;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
+}
+.heroText .cue {
+  color: var(--sub);
+  font-size: 0.82rem;
+  height: auto;
+}
+.storyTrack {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.storyText {
+  position: fixed;
+  left: var(--pad);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(36vw, 460px);
+  display: grid;
+  transition: opacity 0.4s;
+}
+.beat {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.beat h2 {
+  font-size: clamp(36px, 4.4vw, 76px);
+  letter-spacing: -0.065em;
+  line-height: 1;
+  margin: 18px 0 18px;
+}
+.beat p:not(.kicker) {
+  font-size: clamp(15px, 1.15vw, 19px);
+  max-width: 34ch;
+}
+.beat .kicker {
+  color: var(--ink);
+  opacity: 0.7;
+}
+.beat .primary {
+  margin-top: 28px;
+  pointer-events: auto;
+  justify-content: flex-start;
+  gap: 12px;
+  width: fit-content;
+}
+.focused .storyText {
+  opacity: 0;
+  pointer-events: none;
+}
+.approach {
+  position: fixed;
+  left: 50%;
+  bottom: max(3.5svh, 18px);
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 14, 16, 0.6);
+  backdrop-filter: blur(10px);
+  color: var(--sub);
+  font-size: 0.84rem;
+  white-space: nowrap;
+  animation: breathe 2.8s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    border-color: rgba(255, 255, 255, 0.4);
+    color: var(--ink);
+  }
+}
+.panel {
+  position: fixed;
+  z-index: 4;
+  left: var(--pad);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(400px, 36vw);
+  padding: 22px;
+  border-radius: 18px;
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-50% + 16px));
+  }
+}
+.panelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.panelHead h2 {
+  font-size: clamp(26px, 2.2vw, 36px);
+  margin: 10px 0 6px;
+}
+.panelHead .sub {
+  color: var(--sub);
+  font-size: 0.88rem;
+}
+.panelHead .circle {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+}
+.groups {
+  display: grid;
+  gap: 18px;
+  margin: 22px 0;
+  padding: 20px 0;
+  border-block: 1px solid var(--wire);
+}
+.group .label {
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 9px;
+  color: var(--sub);
+}
+.group .label b {
+  color: var(--ink);
+  font-weight: 600;
+  margin-left: 6px;
+}
+.segment {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.segment button {
+  flex: 1;
+  min-height: 38px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+}
+.segment button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.panel .swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 -6px;
+}
+.panel .swatches button {
+  width: 44px;
+}
+.panel .chip {
+  width: 28px;
+}
+.panelFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 22px;
+}
+.panelFoot .buy {
+  width: 100%;
+  margin-top: 10px;
+}
+.credit {
+  position: relative;
+  z-index: 2;
+  background: var(--bg);
+  padding: 18px var(--pad);
+  font-size: 0.74rem;
+  color: var(--sub);
+}
+.finaleText {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(5svh, 24px);
+  z-index: 2;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.finaleText .kicker {
+  color: var(--ink);
+  opacity: 0.7;
+}
+.finaleText .title {
+  margin-top: 10px;
+  font-size: clamp(24px, 2.6vw, 42px);
+  font-weight: 620;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  color: var(--ink);
+}
+/* The order form is the shipping label. engine.ts ends its camera move with the
+   3D label exactly behind .labelCard, and label.ts holds the shared layout. */
+.checkout {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  /* The label never outgrows the screen. Long steps scroll inside it. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: var(--head) var(--pad) 24px;
+  pointer-events: none;
+  transform: translateY(var(--lift, 0));
+}
+.labelCard {
+  width: min(1000px, 100%);
+  height: min(690px, 100%);
+  display: grid;
+  grid-template: minmax(0, 1fr) / 227px minmax(0, 1fr);
+  background: #fbfaf6;
+  color: #111;
+  border: 4px solid #111;
+  transform-origin: 0 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: auto;
+  --ink: #111;
+  --sub: #55554f;
+  --wire: #cfcfc8;
+  --tile: #ecebe4;
+  --bg: #fbfaf6;
+}
+.labelSide {
+  margin-left: -4px;
+  padding: 24px 28px;
+  border-right: 3px solid #111;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: hidden;
+}
+.labelSide img {
+  width: 150px;
+  display: block;
+}
+.labelSide .item {
+  width: 100%;
+  margin: auto 0;
+}
+.labelSide b {
+  margin-top: 24px;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+.barcode {
+  flex: none;
+  fill: #111;
+}
+.labelBody {
+  overflow: auto;
+  /* Keep focused fields clear of the fixed button. */
+  scroll-padding-bottom: 92px;
+  padding: 22px 28px 24px;
+}
+.shipTo {
+  font-weight: 800;
+  font-size: 1rem;
+  text-transform: uppercase;
+  color: #111;
+}
+.labelForm .demo {
+  padding: 8px 12px;
+  margin-top: 10px;
+  font-size: 0.82rem;
+}
+.labelForm h1 {
+  font-size: clamp(24px, 2.4vw, 34px);
+  margin: 16px 0 12px;
+  outline: none;
+}
+.labelForm .chosen {
+  margin: 12px 0 0;
+  font-weight: 550;
+}
+.labelForm .chosen .price {
+  margin: 0 0 0 auto;
+  color: var(--sub);
+  font-weight: 450;
+}
+.labelForm .progress {
+  margin: 14px 0 0;
+}
+.labelForm .progress li {
+  padding-top: 8px;
+}
+.labelForm .between {
+  margin: 8px 0;
+}
+.labelForm .primary {
+  margin-top: 14px;
+  min-height: 52px;
+}
+.labelForm .inputs ~ .primary {
+  /* Always in reach, with paper behind it while fields scroll under. */
+  position: sticky;
+  bottom: 0;
+  box-shadow:
+    0 0 0 6px var(--bg),
+    0 24px 0 6px var(--bg);
+}
+.labelForm .inputs {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px 12px;
+  align-items: end;
+}
+.labelForm .field {
+  grid-column: span 2;
+}
+.labelForm .line1 {
+  grid-column: span 4;
+}
+.labelForm .field label {
+  margin-bottom: 4px;
+  font-size: 0.82rem;
+}
+.labelForm :is(input:not([type='radio']), select, textarea) {
+  min-height: 42px;
+  padding: 8px 10px;
+}
+.labelForm textarea {
+  height: 42px;
+}
+.showroom footer {
+  position: relative;
+  z-index: 2;
+  background: var(--bg);
+}
+@media (hover: hover) {
+  .segment button:not([aria-pressed='true']):hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+/* label.ts reads the same width for the printed label. */
+@media (max-width: 780px) {
+  /* The tape passes behind the menu here. */
+  .boxed > .header {
+    background: rgb(222 183 133 / 0.92);
+  }
+  .checkout {
+    padding: var(--head) 12px 12px;
+  }
+  .labelCard {
+    grid-template: 65px minmax(0, 1fr) / minmax(0, 1fr);
+    height: min(760px, 100%);
+  }
+  .labelSide {
+    margin: 0;
+    padding: 0 14px;
+    border-right: 0;
+    border-bottom: 3px solid #111;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .labelSide img {
+    width: 92px;
+  }
+  .labelSide b {
+    margin: 0;
+    font-size: 14px;
+  }
+  .labelSide :is(.barcode, .item) {
+    display: none;
+  }
+  .labelBody {
+    padding: 14px 14px 18px;
+  }
+  .labelForm .chosen {
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .labelForm .inputs {
+    grid-template-columns: 1fr 1fr;
+  }
+  .labelForm .field {
+    grid-column: 1 / -1;
+  }
+  .labelForm :is(.city, .district, .region, .postalCode) {
+    grid-column: span 1;
+  }
+  /* Smaller text makes phones zoom in on focus. */
+  .labelForm :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 900px) {
+  .storyText {
+    top: auto;
+    bottom: calc(max(3.5svh, 18px) + 64px);
+    transform: none;
+    right: var(--pad);
+    width: auto;
+  }
+  .beat h2 {
+    font-size: clamp(30px, 8.4vw, 48px);
+    margin: 10px 0;
+  }
+  .beat p:not(.kicker) {
+    font-size: 0.95rem;
+  }
+  .beat .primary {
+    margin-top: 16px;
+    min-height: 50px;
+  }
+  .heroText {
+    grid-template-columns: 1fr;
+  }
+  .tagline {
+    font-size: clamp(38px, 11vw, 64px);
+  }
+  .panel {
+    left: 8px;
+    right: 8px;
+    top: auto;
+    bottom: 8px;
+    width: auto;
+    transform: none;
+    padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
+    max-height: 58svh;
+    overflow: auto;
+    animation-name: sheet;
+  }
+  @keyframes sheet {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+  .panelHead h2 {
+    margin: 6px 0 4px;
+    font-size: 24px;
+  }
+  .groups {
+    gap: 12px;
+    margin: 12px 0;
+    padding: 12px 0;
+  }
+  .panelFoot .buy {
+    margin-top: 4px;
+    min-height: 50px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .labelForm .inputs ~ .primary {
+    position: static;
+  }
+  .labelSide .item {
+    display: none;
+  }
+  .labelSide .barcode {
+    margin-top: auto;
+  }
+  .storyText {
+    bottom: 12px;
+    width: min(44vw, 380px);
+    right: auto;
+  }
+  .beat p:not(.kicker) {
+    display: none;
+  }
+  .panel {
+    left: 8px;
+    right: auto;
+    top: 8px;
+    bottom: auto;
+    width: min(380px, 48vw);
+    max-height: calc(100svh - 16px);
+  }
+  .tagline {
+    font-size: 34px;
+  }
+  .approach {
+    left: auto;
+    right: 12px;
+    bottom: 12px;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .approach,
+  .panel {
+    animation: none;
+  }
+}

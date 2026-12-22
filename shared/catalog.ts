@@ -8,17 +8,21 @@ export type Variant = {
   currency: string | null
 }
 export type View = 'front' | 'side' | 'back'
+export type Angle = View | 'logo'
+export type Fit = 'men' | 'women'
 export type Swatch = {
   id: string
   name: string
   hex: string
   approved: boolean
+  model?: string
   posters: Record<View, string>
   variants: Variant[]
 }
 export type Product = {
   id: string
   slug: string
+  fit: Fit
   name: string
   cut: string
   description?: string
@@ -32,6 +36,8 @@ export type Chapter = { productId: string; colorId: string; slug: string }
 export type Catalog = { revision: string; demo: boolean; chapters: Chapter[]; products: Product[] }
 export type Store = Catalog & { destinations: string[]; support?: string }
 export const views: View[] = ['front', 'side', 'back']
+export const angles: Angle[] = ['front', 'side', 'back', 'logo']
+export const modelOf = (p: Product, c?: Swatch) => c?.model || p.model
 export const label = (p: Product) => p.id.replace('-', ' ')
 export const colorOf = (p: Product, hex: string) => p.colors.find((c) => c.hex === hex)
 export const money = (minor: number, code: string) => {

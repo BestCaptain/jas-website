@@ -111,7 +111,7 @@ function App({ initial }: { initial: Store }) {
   return (
     <Suspense fallback={<Header />}>
       {path === '/' ? (
-        <Collection store={store} />
+        <Collection store={store} setStore={setStore} />
       ) : path === '/shop' ? (
         <Shop />
       ) : slug ? (
