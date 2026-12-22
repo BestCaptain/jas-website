@@ -11,9 +11,11 @@ export async function handle(req: Request, env: Env, ctx: ExecutionContext, adap
     const url = new URL(req.url),
       path = url.pathname,
       method = req.method
-    // Visitors always get the encrypted site. Local addresses have no certificate.
-    if (url.protocol === 'http:' && !local.has(url.hostname)) {
+    // One public address: encrypted and without www. Local addresses have no certificate.
+    const www = url.hostname.startsWith('www.')
+    if (www || (url.protocol === 'http:' && !local.has(url.hostname))) {
       url.protocol = 'https:'
+      if (www) url.hostname = url.hostname.slice(4)
       return new Response(null, {
         status: 308,
         headers: { Location: url.href, 'Cache-Control': 'no-store' },
